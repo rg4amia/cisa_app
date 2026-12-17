@@ -86,20 +86,22 @@ class _DashboardView extends StatelessWidget {
           );
         }),
         const SizedBox(height: 12),
-        const Row(
+        Row(
           children: [
             Expanded(
               child: AppTile(
+                onTap: () => controller.changeTab(2),
                 title: 'Examen blanc',
-                subtitle: 'QCM chronométré',
+                subtitle: '20 questions mélangées',
                 icon: Icons.timer_rounded,
                 color: AppTints.green,
                 height: 140,
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: AppTile(
+                onTap: () => controller.changeTab(3),
                 title: 'Révision',
                 subtitle: 'Fiches synthèse',
                 icon: Icons.auto_stories_rounded,

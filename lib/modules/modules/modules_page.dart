@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../../widgets/app_components.dart';
 import '../home/home_controller.dart';
 import '../progress/progress_controller.dart';
+import '../quiz/quiz_controller.dart';
 import 'cisa_domains.dart';
+import 'cisa_tags.dart';
 import 'module_detail_page.dart';
 
 class ModulesPage extends StatefulWidget {
@@ -16,12 +18,14 @@ class ModulesPage extends StatefulWidget {
 
 class _ModulesPageState extends State<ModulesPage> {
   int? _domain; // null = all
+  String? _tag; // null = all
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HomeController>();
     final theme = Theme.of(context);
     final progress = Get.find<ProgressController>();
+    final quiz = Get.find<QuizController>();
 
     return Obx(() {
       if (controller.isLoadingModules.value) {
@@ -85,21 +89,33 @@ class _ModulesPageState extends State<ModulesPage> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          if (_domain != null) ...[
-            Builder(builder: (_) {
-              final d = CisaDomain.all.firstWhere((x) => x.id == _domain);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12, left: 4),
-                child: Text(
-                  d.weight == null ? d.name : '${d.name} · ${d.weight} de l’examen',
-                  style: theme.textTheme.labelMedium,
-                ),
-              );
-            }),
-          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final t in allTags) ...[
+                  _TagChip(
+                    label: t,
+                    selected: _tag == t,
+                    onTap: () => setState(() => _tag = _tag == t ? null : t),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (_domain != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _DomainSummary(domain: CisaDomain.all.firstWhere((x) => x.id == _domain)),
+            ),
           ...controller.modules
-              .where((m) => _domain == null || CisaDomain.forModule(m.module).id == _domain)
+              .where((m) =>
+                  (_domain == null || CisaDomain.forModule(m.module).id == _domain) &&
+                  (_tag == null || tagsOf(m.module).contains(_tag)))
               .map(
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -107,9 +123,7 @@ class _ModulesPageState extends State<ModulesPage> {
                 radius: 24,
                 onTap: () {
                   controller.selectedModuleWeek.value = module.week;
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => ModuleDetailPage(module: module)),
-                  );
+                  ModuleDetailPage.open(module);
                 },
                 child: Row(
                   children: [
@@ -128,6 +142,17 @@ class _ModulesPageState extends State<ModulesPage> {
                               style: theme.textTheme.titleMedium),
                           const SizedBox(height: 2),
                           Text(module.title, style: theme.textTheme.bodyMedium),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final t in tagsOf(module.module))
+                                _MiniTag('#$t', highlighted: t == _tag),
+                              if (quiz.resultFor(module.module) != null)
+                                _MiniTag('QCM ${quiz.resultFor(module.module)!.best} %', filled: true),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -143,5 +168,116 @@ class _ModulesPageState extends State<ModulesPage> {
         ],
       );
     });
+  }
+}
+
+class _TagChip extends StatelessWidget {
+  const _TagChip({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: selected ? theme.colorScheme.primary : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: selected ? theme.colorScheme.primary : theme.colorScheme.outline, width: 1.2),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Text(
+            '#$label',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: selected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniTag extends StatelessWidget {
+  const _MiniTag(this.label, {this.highlighted = false, this.filled = false});
+
+  final String label;
+  final bool highlighted;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: filled
+            ? AppTints.green
+            : (highlighted ? AppTints.blue : theme.colorScheme.surface),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelMedium?.copyWith(fontSize: 11.5, color: theme.colorScheme.primary),
+      ),
+    );
+  }
+}
+
+/// Domain card: weight on the exam, QCM note, modules done.
+class _DomainSummary extends StatelessWidget {
+  const _DomainSummary({required this.domain});
+
+  final CisaDomain domain;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final quiz = Get.find<QuizController>();
+    final progress = Get.find<ProgressController>();
+    final modules = CisaDomain.modulesOf(domain.id);
+    final score = quiz.domainScore(domain);
+    final done = modules.where(progress.isDone).length;
+
+    return FadeSlideIn(
+      key: ValueKey(domain.id),
+      offset: 12,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: domain.color, borderRadius: BorderRadius.circular(28)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(domain.weight == null ? domain.short : '${domain.short} · ${domain.weight} de l’examen',
+                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.4)),
+                  const SizedBox(height: 2),
+                  Text(domain.name, style: theme.textTheme.titleMedium?.copyWith(height: 1.25)),
+                  const SizedBox(height: 8),
+                  Text('$done / ${modules.length} modules terminés', style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(score == null ? '—' : '$score %', style: theme.textTheme.headlineMedium),
+                Text('note QCM', style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

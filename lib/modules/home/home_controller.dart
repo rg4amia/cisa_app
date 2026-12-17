@@ -27,7 +27,7 @@ class HomeController extends GetxController {
   /// Opens a module's own page directly.
   void openModule(CisaModuleContent module) {
     selectedModuleWeek.value = module.week;
-    Get.to(() => ModuleDetailPage(module: module));
+    ModuleDetailPage.open(module);
   }
 
   /// Opens a module by number (no-op if modules are not loaded yet).

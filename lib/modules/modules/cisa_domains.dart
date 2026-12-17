@@ -20,6 +20,10 @@ class CisaDomain {
 
   static const all = [foundations, d1, d2, d3, d4];
 
+  /// Module numbers (1..14) that belong to [domainId].
+  static List<int> modulesOf(int domainId) =>
+      [for (var m = 1; m <= 14; m++) if (forModule(m).id == domainId) m];
+
   static CisaDomain forModule(int module) {
     if (module <= 1) return foundations;
     if (module <= 5) return d1;
