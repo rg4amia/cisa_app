@@ -25,16 +25,17 @@ class HomePage extends GetView<HomeController> {
     return Obx(() {
       final index = controller.currentIndex.value;
       return Scaffold(
-        body: SafeArea(child: _pages[index]),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: controller.changeTab,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: 'Modules'),
-            NavigationDestination(icon: Icon(Icons.quiz_outlined), label: 'QCM'),
-            NavigationDestination(icon: Icon(Icons.refresh_outlined), label: 'Révision'),
-            NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Réglages'),
+        extendBody: true,
+        body: SafeArea(child: AppGridBackground(child: _pages[index])),
+        bottomNavigationBar: AppFloatingNavBar(
+          index: index,
+          onChanged: controller.changeTab,
+          items: const [
+            AppNavItem(Icons.home_rounded, 'Accueil'),
+            AppNavItem(Icons.menu_book_rounded, 'Modules'),
+            AppNavItem(Icons.quiz_rounded, 'QCM'),
+            AppNavItem(Icons.refresh_rounded, 'Révision'),
+            AppNavItem(Icons.settings_rounded, 'Réglages'),
           ],
         ),
       );
@@ -51,31 +52,44 @@ class _DashboardView extends StatelessWidget {
     final controller = Get.find<HomeController>();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
       children: [
         const AppPageHeader(
-          title: 'CISA Coach',
-          subtitle: 'Prépare-toi au CISA avec des modules, des fiches et des examens blancs.',
+          title: 'Bonjour 👋',
+          subtitle: 'Que veux-tu réviser aujourd’hui ?',
         ),
         const SizedBox(height: 16),
-        const AppFeatureCard(
+        const AppTile(
           title: 'Parcours',
           subtitle: '24 semaines de progression guidée',
-          icon: Icons.timeline_outlined,
+          icon: Icons.timeline_rounded,
+          color: AppTints.blue,
+          height: 150,
         ),
-        const SizedBox(height: 10),
-        const AppFeatureCard(
-          title: 'Examen blanc',
-          subtitle: 'QCM chronométré et corrections',
-          icon: Icons.timer_outlined,
+        const SizedBox(height: 12),
+        const Row(
+          children: [
+            Expanded(
+              child: AppTile(
+                title: 'Examen blanc',
+                subtitle: 'QCM chronométré',
+                icon: Icons.timer_rounded,
+                color: AppTints.green,
+                height: 140,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: AppTile(
+                title: 'Révision',
+                subtitle: 'Fiches synthèse',
+                icon: Icons.auto_stories_rounded,
+                height: 140,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        const AppFeatureCard(
-          title: 'Révision rapide',
-          subtitle: 'Fiches synthèse et points clés',
-          icon: Icons.auto_stories_outlined,
-        ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 24),
         Text('Accès rapide aux 14 modules', style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         Obx(

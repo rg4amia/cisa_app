@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
 import '../home/home_controller.dart';
+import 'module_content_view.dart';
 
 class ModulesPage extends StatelessWidget {
   const ModulesPage({super.key});
@@ -30,7 +31,7 @@ class ModulesPage extends StatelessWidget {
       final modules = controller.modules;
 
       return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
         children: [
           const AppPageHeader(
             title: 'Modules CISA',
@@ -72,6 +73,11 @@ class ModulesPage extends StatelessWidget {
                     const AppSectionTitle(title: 'Résumé'),
                     const SizedBox(height: 8),
                     Text(module.summary, style: Theme.of(context).textTheme.bodyLarge),
+                    const SizedBox(height: 12),
+                    const Divider(),
+                    const SizedBox(height: 4),
+                    const AppSectionTitle(title: 'COURS COMPLET'),
+                    ModuleContentView(module: module.module),
                   ],
                 ),
               ),

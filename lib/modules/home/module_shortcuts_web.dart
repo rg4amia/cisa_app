@@ -32,9 +32,8 @@ Widget buildModuleShortcuts(
           ..style.height = '150px'
           ..style.padding = '14px'
           ..style.borderRadius = '24px'
-          ..style.border = '1px solid ${colors.outlineVariant.withValues(alpha: 0.72).toCssRgba()}'
-          ..style.backgroundColor = colors.surface.toCssRgba()
-          ..style.boxShadow = '0 8px 24px rgba(15, 23, 42, 0.06)'
+          ..style.border = 'none'
+          ..style.backgroundColor = colors.surfaceContainerHighest.toCssRgba()
           ..style.textAlign = 'left'
           ..style.cursor = 'pointer'
           ..style.display = 'flex'

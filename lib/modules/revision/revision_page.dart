@@ -8,7 +8,7 @@ class RevisionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
       children: const [
         AppPageHeader(
           title: 'Révision rapide',
@@ -45,11 +45,21 @@ class _RevisionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: Text(body),
-      trailing: const Icon(Icons.chevron_right),
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 2),
+              Text(body, style: theme.textTheme.bodyMedium),
+            ],
+          ),
+        ),
+        Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
+      ],
     );
   }
 }

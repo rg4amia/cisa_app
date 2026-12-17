@@ -1,5 +1,211 @@
 import 'package:flutter/material.dart';
 
+/// Pastel tile colors taken from the reference design.
+class AppTints {
+  static const blue = Color(0xFFC3D7F2);
+  static const green = Color(0xFFD5F0DD);
+  static const mint = Color(0xFFD8ECEA);
+  static const red = Color(0xFFB3182D);
+}
+
+/// Faint square grid drawn behind every page.
+class AppGridBackground extends StatelessWidget {
+  const AppGridBackground({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.outline.withValues(alpha: 0.35);
+    return CustomPaint(painter: _GridPainter(color), child: child);
+  }
+}
+
+class _GridPainter extends CustomPainter {
+  _GridPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    const step = 52.0;
+    for (var x = 0.0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (var y = 0.0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GridPainter old) => old.color != color;
+}
+
+/// Big rounded tile: title, subtitle and a large icon bottom-right.
+class AppTile extends StatelessWidget {
+  const AppTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.color,
+    this.height,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Color? color;
+  final double? height;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: height,
+      child: AppSurfaceCard(
+        color: color,
+        radius: 28,
+        padding: const EdgeInsets.all(20),
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleLarge),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle!, style: theme.textTheme.bodyMedium),
+                ],
+              ],
+            ),
+            if (icon != null)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Icon(icon, size: 44, color: theme.colorScheme.primary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pill chip: dark when selected, soft grey otherwise.
+class AppPillChip extends StatelessWidget {
+  const AppPillChip({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: selected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          child: Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: selected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AppNavItem {
+  const AppNavItem(this.icon, this.label);
+  final IconData icon;
+  final String label;
+}
+
+/// Floating white pill navigation bar; the selected item gets a soft grey pill.
+class AppFloatingNavBar extends StatelessWidget {
+  const AppFloatingNavBar({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.onChanged,
+  });
+
+  final List<AppNavItem> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: theme.colorScheme.outline),
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.shadow.withValues(alpha: 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: i == index ? theme.colorScheme.surfaceContainerHighest : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(items[i].icon, size: 24, color: i == index ? primary : theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].label,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontSize: 11,
+                            color: i == index ? primary : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({super.key, required this.title, this.subtitle, this.trailing});
 
@@ -43,7 +249,7 @@ class AppSurfaceCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.radius = 28,
+    this.radius = 24,
   });
 
   final Widget child;
@@ -57,9 +263,8 @@ class AppSurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = color ?? theme.colorScheme.surface;
-    final border = borderColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.72);
-    final shadow = theme.colorScheme.shadow.withValues(alpha: theme.brightness == Brightness.dark ? 0.22 : 0.06);
+    final background = color ?? theme.colorScheme.surfaceContainerHighest;
+    final border = borderColor;
 
     return Padding(
       padding: margin,
@@ -69,20 +274,11 @@ class AppSurfaceCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: border),
-            boxShadow: [
-              BoxShadow(
-                color: shadow,
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            border: border == null ? null : Border.all(color: border, width: 1.4),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(radius),
             onTap: onTap,
-            splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-            highlightColor: theme.colorScheme.primary.withValues(alpha: 0.04),
             child: Padding(padding: padding, child: child),
           ),
         ),
@@ -110,7 +306,7 @@ class AppFeatureCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.10),
+              color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(icon, color: theme.colorScheme.primary, size: 24),
@@ -149,8 +345,8 @@ class AppSectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: theme.textTheme.labelLarge?.copyWith(
-              letterSpacing: 0.4,
+            style: theme.textTheme.labelMedium?.copyWith(
+              letterSpacing: 0.6,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
@@ -213,8 +409,8 @@ class AppChoiceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = selected ? theme.colorScheme.primary.withValues(alpha: 0.09) : theme.colorScheme.surface;
-    final border = selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant;
+    final background = selected ? theme.colorScheme.primary.withValues(alpha: 0.08) : theme.colorScheme.surfaceContainerHighest;
+    final border = selected ? theme.colorScheme.primary : null;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

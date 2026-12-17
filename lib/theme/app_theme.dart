@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const _bg = Color(0xFFF6F8FC);
+  static const _bg = Color(0xFFFFFFFF);
   static const _surface = Color(0xFFFFFFFF);
-  static const _surfaceSoft = Color(0xFFF2F4FA);
-  static const _border = Color(0xFFD9E0EC);
+  static const _surfaceSoft = Color(0xFFF0F2F7);
+  static const _border = Color(0xFFE3E7EF);
   static const _borderStrong = Color(0xFFB9C4D6);
-  static const _text = Color(0xFF17324D);
-  static const _textMuted = Color(0xFF6F7E91);
-  static const _accent = Color(0xFF173B63);
-  static const _accentSoft = Color(0xFFEAF0F8);
+  static const _text = Color(0xFF10294A);
+  static const _textMuted = Color(0xFF5E7088);
+  static const _accent = Color(0xFF10294A);
+  static const _accentSoft = Color(0xFFE6EAF1);
   static const _success = Color(0xFF4DCB8B);
   static const _warning = Color(0xFFF4C95D);
   static const _danger = Color(0xFFE76F51);
@@ -35,7 +35,7 @@ class AppTheme {
       onError: Colors.white,
     );
 
-    final baseText = GoogleFonts.interTextTheme();
+    final baseText = GoogleFonts.figtreeTextTheme();
 
     return ThemeData(
       useMaterial3: true,
@@ -43,16 +43,16 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: _bg,
       textTheme: baseText.copyWith(
-        displayLarge: GoogleFonts.inter(fontSize: 40, fontWeight: FontWeight.w800, height: 1.06, color: _text),
-        displayMedium: GoogleFonts.inter(fontSize: 32, fontWeight: FontWeight.w800, height: 1.08, color: _text),
-        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w800, height: 1.1, color: _text),
-        headlineMedium: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, height: 1.12, color: _text),
-        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, height: 1.2, color: _text),
-        titleMedium: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: _text),
-        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, height: 1.45, color: _text),
-        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400, height: 1.45, color: _textMuted),
-        labelLarge: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, height: 1.15, color: _text),
-        labelMedium: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, height: 1.15, color: _textMuted),
+        displayLarge: GoogleFonts.figtree(fontSize: 40, fontWeight: FontWeight.w800, height: 1.06, color: _text),
+        displayMedium: GoogleFonts.figtree(fontSize: 32, fontWeight: FontWeight.w800, height: 1.08, color: _text),
+        headlineLarge: GoogleFonts.figtree(fontSize: 28, fontWeight: FontWeight.w800, height: 1.1, color: _text),
+        headlineMedium: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w800, height: 1.12, color: _text),
+        titleLarge: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, height: 1.2, color: _text),
+        titleMedium: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: _text),
+        bodyLarge: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, height: 1.45, color: _text),
+        bodyMedium: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, height: 1.45, color: _textMuted),
+        labelLarge: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700, height: 1.15, color: _text),
+        labelMedium: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, height: 1.15, color: _textMuted),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: _bg,
@@ -61,19 +61,18 @@ class AppTheme {
         centerTitle: false,
         scrolledUnderElevation: 0,
         toolbarHeight: 72,
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: GoogleFonts.figtree(
           fontSize: 24,
           fontWeight: FontWeight.w800,
           color: _text,
         ),
       ),
       cardTheme: CardThemeData(
-        color: _surface,
+        color: _surfaceSoft,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
-          side: const BorderSide(color: _border, width: 1),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -82,8 +81,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-          textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -92,8 +91,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-          textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
           elevation: 0,
         ),
       ),
@@ -102,7 +101,7 @@ class AppTheme {
           foregroundColor: _text,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           side: const BorderSide(color: _borderStrong, width: 1),
         ),
@@ -110,16 +109,16 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: _accent,
-          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: _surfaceSoft,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        hintStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, color: _textMuted),
-        labelStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: _text),
-        helperStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w400, color: _textMuted),
+        hintStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: _textMuted),
+        labelStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700, color: _text),
+        helperStyle: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w400, color: _textMuted),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(color: _borderStrong, width: 1.2),
@@ -142,11 +141,11 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: _surface,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         indicatorColor: _accentSoft,
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: _text),
+          GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: _text),
         ),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -210,12 +209,12 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0B1220),
-      textTheme: GoogleFonts.interTextTheme().copyWith(
-        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white),
-        headlineMedium: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
-        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
-        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFE2E8F0)),
-        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400, color: const Color(0xFFCBD5E1)),
+      textTheme: GoogleFonts.figtreeTextTheme().copyWith(
+        headlineLarge: GoogleFonts.figtree(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white),
+        headlineMedium: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+        titleLarge: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+        bodyLarge: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFE2E8F0)),
+        bodyMedium: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: const Color(0xFFCBD5E1)),
       ),
       cardTheme: CardThemeData(
         color: const Color(0xFF111B2F),
