@@ -35,6 +35,16 @@ void main() {
       }
     }
     expect(evalTotal, 140);
+    for (var m = 1; m <= 14; m++) {
+      final open = quiz.openFor(m)!;
+      expect(open.items.length, 6);
+      expect(open.items.where((i) => i.part == 'B').length, 3);
+      expect(open.items.where((i) => i.part == 'C').length, 3);
+      expect(open.scenario.length, greaterThan(60));
+      expect(open.items.every((i) => i.keyPoints.isNotEmpty), isTrue);
+    }
+    await quiz.record('f14', 85, 100);
+    expect(quiz.fullResultFor(14)!.best, 85);
     expect(quiz.mixed(count: 20).length, 20);
     expect(quiz.mixed(count: 15, modules: CisaDomain.modulesOf(4)).every((q) => q.module >= 12), isTrue);
 

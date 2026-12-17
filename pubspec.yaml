@@ -29,3 +29,4 @@ flutter:
     - assets/modules/
     - assets/qcm/
     - assets/eval/
+    - assets/eval_open/

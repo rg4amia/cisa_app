@@ -4,11 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../../widgets/app_components.dart';
+import 'module_annotations.dart';
 
 /// Loads the course of a module (docs-rag) and renders it as collapsible,
 /// numbered sections tuned for reading.
 class ModuleContentView extends StatefulWidget {
-  const ModuleContentView({super.key, required this.module, required this.accent});
+  const ModuleContentView({
+    super.key,
+    required this.module,
+    required this.accent,
+  });
 
   final int module;
   final Color accent;
@@ -29,7 +34,8 @@ class _Group {
   final List<Map<String, dynamic>> blocks = [];
 }
 
-String _plain(List<dynamic> segs) => segs.map((s) => (s as List)[0] as String).join();
+String _plain(List<dynamic> segs) =>
+    segs.map((s) => (s as List)[0] as String).join();
 
 class _ModuleContentViewState extends State<ModuleContentView> {
   late final Future<List<_Sec>> _future = rootBundle
@@ -41,7 +47,9 @@ class _ModuleContentViewState extends State<ModuleContentView> {
     for (final raw in blocks) {
       final b = raw as Map<String, dynamic>;
       if (b['t'] == 'h2') {
-        out.add(_Sec(_plain(b['s'] as List).replaceFirst(RegExp(r'^\d+\.\s*'), '')));
+        out.add(
+          _Sec(_plain(b['s'] as List).replaceFirst(RegExp(r'^\d+\.\s*'), '')),
+        );
       } else {
         if (out.isEmpty) out.add(_Sec(''));
         out.last.blocks.add(b);
@@ -75,7 +83,11 @@ class _ModuleContentViewState extends State<ModuleContentView> {
                     number: i + 1,
                     title: secs[i].title,
                     accent: widget.accent,
-                    child: _SectionBody(blocks: secs[i].blocks),
+                    child: _SectionBody(
+                      blocks: secs[i].blocks,
+                      module: widget.module,
+                      sectionIndex: i,
+                    ),
                   ),
                 ),
               ),
@@ -135,9 +147,14 @@ class _CourseSectionState extends State<CourseSection> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       decoration: BoxDecoration(
-        color: _open ? theme.colorScheme.surface : theme.colorScheme.surfaceContainerHighest,
+        color: _open
+            ? theme.colorScheme.surface
+            : theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _open ? theme.colorScheme.outline : Colors.transparent, width: 1.2),
+        border: Border.all(
+          color: _open ? theme.colorScheme.outline : Colors.transparent,
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,17 +170,37 @@ class _CourseSectionState extends State<CourseSection> {
                     width: 36,
                     height: 36,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: widget.accent, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: widget.accent,
+                      shape: BoxShape.circle,
+                    ),
                     child: widget.icon != null
-                        ? Icon(widget.icon, size: 18, color: theme.colorScheme.primary)
-                        : Text('${widget.number}', style: theme.textTheme.titleMedium),
+                        ? Icon(
+                            widget.icon,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          )
+                        : Text(
+                            '${widget.number}',
+                            style: theme.textTheme.titleMedium,
+                          ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(height: 1.25))),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
                   AnimatedRotation(
                     turns: _open ? 0.5 : 0,
                     duration: const Duration(milliseconds: 250),
-                    child: Icon(Icons.expand_more_rounded, color: theme.colorScheme.primary),
+                    child: Icon(
+                      Icons.expand_more_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                 ],
               ),
@@ -174,7 +211,10 @@ class _CourseSectionState extends State<CourseSection> {
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: _open
-                ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 18), child: widget.child)
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                    child: widget.child,
+                  )
                 : const SizedBox(width: double.infinity),
           ),
         ],
@@ -190,9 +230,15 @@ class _Callout {
 }
 
 class _SectionBody extends StatelessWidget {
-  const _SectionBody({required this.blocks});
+  const _SectionBody({
+    required this.blocks,
+    required this.module,
+    required this.sectionIndex,
+  });
 
   final List<Map<String, dynamic>> blocks;
+  final int module;
+  final int sectionIndex;
 
   static const _why = _Callout(Icons.lightbulb_outline_rounded, AppTints.blue);
   static const _key = _Callout(Icons.push_pin_outlined, AppTints.green);
@@ -227,15 +273,25 @@ class _SectionBody extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final g in groups) _group(context, g)],
+      children: [
+        for (var i = 0; i < groups.length; i++) _group(context, groups[i], i),
+      ],
     );
   }
 
-  Widget _group(BuildContext context, _Group g) {
+  Widget _group(BuildContext context, _Group g, int groupIndex) {
     final theme = Theme.of(context);
     final title = g.title;
-    final children = [for (final b in g.blocks) _block(context, b)];
-    if (title == null) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    final children = [
+      for (var i = 0; i < g.blocks.length; i++)
+        _block(context, g.blocks[i], 'course:$sectionIndex:$groupIndex:$i'),
+    ];
+    if (title == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    }
 
     final callout = _callout(title);
     if (callout != null) {
@@ -254,7 +310,9 @@ class _SectionBody extends StatelessWidget {
               children: [
                 Icon(callout.icon, size: 20, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                Expanded(
+                  child: Text(title, style: theme.textTheme.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -283,9 +341,17 @@ class _SectionBody extends StatelessWidget {
                 width: 4,
                 height: 22,
                 margin: const EdgeInsets.only(right: 10, top: 1),
-                decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium?.copyWith(height: 1.3))),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(height: 1.3),
+                ),
+              ),
             ],
           ),
         ),
@@ -295,14 +361,16 @@ class _SectionBody extends StatelessWidget {
   }
 
   List<TextSpan> _spans(List<dynamic> segs) => [
-        for (final s in segs)
-          TextSpan(
-            text: (s as List)[0] as String,
-            style: s[1] == true ? const TextStyle(fontWeight: FontWeight.w800) : null,
-          ),
-      ];
+    for (final s in segs)
+      TextSpan(
+        text: (s as List)[0] as String,
+        style: s[1] == true
+            ? const TextStyle(fontWeight: FontWeight.w800)
+            : null,
+      ),
+  ];
 
-  Widget _block(BuildContext context, Map<String, dynamic> b) {
+  Widget _block(BuildContext context, Map<String, dynamic> b, String anchor) {
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyLarge?.copyWith(height: 1.6);
     switch (b['t']) {
@@ -316,18 +384,39 @@ class _SectionBody extends StatelessWidget {
                 width: 7,
                 height: 7,
                 margin: const EdgeInsets.only(top: 11, right: 12, left: 2),
-                decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  shape: BoxShape.circle,
+                ),
               ),
-              Expanded(child: Text.rich(TextSpan(children: _spans(b['s'] as List)), style: body)),
+              Expanded(
+                child: AnnotatableText(
+                  module: module,
+                  anchor: anchor,
+                  text: TextSpan(children: _spans(b['s'] as List)),
+                  style: body,
+                ),
+              ),
             ],
           ),
         );
       case 'table':
-        return _CourseTable(rows: (b['rows'] as List).map((r) => (r as List).cast<String>()).toList());
+        return _CourseTable(
+          rows: (b['rows'] as List)
+              .map((r) => (r as List).cast<String>())
+              .toList(),
+        );
       default:
         final segs = b['s'] as List;
-        final isQuestion = (segs.first as List)[1] == true && RegExp(r'^Q\d+\.').hasMatch(_plain(segs));
-        final text = Text.rich(TextSpan(children: _spans(segs)), style: body);
+        final isQuestion =
+            (segs.first as List)[1] == true &&
+            RegExp(r'^Q\d+\.').hasMatch(_plain(segs));
+        final text = AnnotatableText(
+          module: module,
+          anchor: anchor,
+          text: TextSpan(children: _spans(segs)),
+          style: body,
+        );
         if (isQuestion) {
           return Container(
             width: double.infinity,
@@ -380,7 +469,9 @@ class _RevealState extends State<_Reveal> {
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: Icon(
-                      _shown ? Icons.visibility_rounded : Icons.visibility_off_outlined,
+                      _shown
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_outlined,
                       key: ValueKey(_shown),
                       color: theme.colorScheme.primary,
                     ),
@@ -391,7 +482,12 @@ class _RevealState extends State<_Reveal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(widget.title, style: theme.textTheme.titleMedium),
-                        Text(_shown ? 'Appuie pour masquer' : 'Appuie pour afficher', style: theme.textTheme.bodySmall),
+                        Text(
+                          _shown
+                              ? 'Appuie pour masquer'
+                              : 'Appuie pour afficher',
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -406,7 +502,10 @@ class _RevealState extends State<_Reveal> {
             child: _shown
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: widget.children),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: widget.children,
+                    ),
                   )
                 : const SizedBox(width: double.infinity),
           ),
@@ -429,26 +528,39 @@ class _CourseTable extends StatelessWidget {
     final wide = cols > 2;
 
     final table = Table(
-      defaultColumnWidth: wide ? const FixedColumnWidth(190) : const FlexColumnWidth(),
-      border: TableBorder.symmetric(inside: BorderSide(color: theme.colorScheme.outline)),
+      defaultColumnWidth: wide
+          ? const FixedColumnWidth(190)
+          : const FlexColumnWidth(),
+      border: TableBorder.symmetric(
+        inside: BorderSide(color: theme.colorScheme.outline),
+      ),
       children: [
         for (var i = 0; i < rows.length; i++)
           TableRow(
             decoration: BoxDecoration(
               color: i == 0
                   ? AppTints.blue
-                  : (i.isOdd ? theme.colorScheme.surface : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6)),
+                  : (i.isOdd
+                        ? theme.colorScheme.surface
+                        : theme.colorScheme.surfaceContainerHighest.withValues(
+                            alpha: 0.6,
+                          )),
             ),
             children: [
               for (var c = 0; c < cols; c++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 11,
+                  ),
                   child: Text(
                     c < rows[i].length ? rows[i][c] : '',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       height: 1.45,
                       color: theme.colorScheme.onSurface,
-                      fontWeight: (i == 0 || c == 0) ? FontWeight.w700 : FontWeight.w400,
+                      fontWeight: (i == 0 || c == 0)
+                          ? FontWeight.w700
+                          : FontWeight.w400,
                     ),
                   ),
                 ),
@@ -466,7 +578,12 @@ class _CourseTable extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
-          child: wide ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: table) : table,
+          child: wide
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: table,
+                )
+              : table,
         ),
       ),
     );

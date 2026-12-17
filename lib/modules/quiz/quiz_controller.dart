@@ -15,6 +15,7 @@ class QuizController extends GetxController {
 
   final _bank = <int, List<QuizQuestion>>{};
   final _eval = <int, List<QuizQuestion>>{};
+  final _open = <int, OpenEval>{};
   final ready = false.obs;
   final results = <String, QuizResult>{}.obs;
 
@@ -35,6 +36,8 @@ class QuizController extends GetxController {
         _eval[m] = (jsonDecode(rawEval) as List)
             .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
             .toList();
+        final rawOpen = await rootBundle.loadString('assets/eval_open/module_$m.json');
+        _open[m] = OpenEval.fromJson(jsonDecode(rawOpen) as Map<String, dynamic>);
       }
       ready.value = true;
     } catch (_) {
@@ -60,6 +63,12 @@ class QuizController extends GetxController {
 
   QuizResult? evalResultFor(int module) => results['e$module'];
 
+  /// Parts B and C of the end-of-module evaluation.
+  OpenEval? openFor(int module) => _open[module];
+
+  /// Full evaluation score out of 100 (A: 40, B: 30, C: 30).
+  QuizResult? fullResultFor(int module) => results['f$module'];
+
   int countFor(int module) => _bank[module]?.length ?? 0;
 
   int get totalQuestions => _bank.values.fold(0, (a, l) => a + l.length);
@@ -77,7 +86,7 @@ class QuizController extends GetxController {
   int? domainScore(CisaDomain d) {
     final scores = [
       for (final m in CisaDomain.modulesOf(d.id))
-        for (final k in ['m$m', 'e$m'])
+        for (final k in ['m$m', 'e$m', 'f$m'])
           if (results[k] != null) results[k]!.best,
     ];
     if (scores.isEmpty) return null;
@@ -85,7 +94,7 @@ class QuizController extends GetxController {
   }
 
   int attemptedIn(CisaDomain d) =>
-      CisaDomain.modulesOf(d.id).where((m) => results['m$m'] != null || results['e$m'] != null).length;
+      CisaDomain.modulesOf(d.id).where((m) => results['m$m'] != null || results['e$m'] != null || results['f$m'] != null).length;
 
   Future<void> record(String key, int correct, int total) async {
     if (total == 0) return;

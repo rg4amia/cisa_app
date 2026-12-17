@@ -16,18 +16,37 @@ class QuizSessionPage extends StatefulWidget {
     required this.title,
     required this.questions,
     this.resultKey,
+    this.continueLabel,
+    this.onContinue,
   });
 
   final String title;
   final List<QuizQuestion> questions;
 
+  /// When set, the result screen offers a button that continues the flow
+  /// (e.g. to parts B and C of the evaluation), passing correct answers and total.
+  final String? continueLabel;
+  final void Function(int correct, int total)? onContinue;
+
   /// When set, the final score is saved under this key.
   final String? resultKey;
 
-  static void open({required String title, required List<QuizQuestion> questions, String? resultKey}) {
+  static void open({
+    required String title,
+    required List<QuizQuestion> questions,
+    String? resultKey,
+    String? continueLabel,
+    void Function(int correct, int total)? onContinue,
+  }) {
     if (questions.isEmpty) return;
     Get.to<void>(
-      () => QuizSessionPage(title: title, questions: questions, resultKey: resultKey),
+      () => QuizSessionPage(
+        title: title,
+        questions: questions,
+        resultKey: resultKey,
+        continueLabel: continueLabel,
+        onContinue: onContinue,
+      ),
       transition: Transition.downToUp,
       duration: const Duration(milliseconds: 350),
     );
@@ -98,6 +117,8 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
                       answers: _answers,
                       saved: widget.resultKey != null,
                       onRestart: _restart,
+                      continueLabel: widget.continueLabel,
+                      onContinue: widget.onContinue == null ? null : () => widget.onContinue!(_correct, widget.questions.length),
                     )
                   : Column(
                       children: [
@@ -331,6 +352,8 @@ class _Result extends StatefulWidget {
     required this.answers,
     required this.saved,
     required this.onRestart,
+    this.continueLabel,
+    this.onContinue,
   });
 
   final String title;
@@ -338,6 +361,8 @@ class _Result extends StatefulWidget {
   final List<int?> answers;
   final bool saved;
   final VoidCallback onRestart;
+  final String? continueLabel;
+  final VoidCallback? onContinue;
 
   @override
   State<_Result> createState() => _ResultState();
@@ -425,7 +450,12 @@ class _ResultState extends State<_Result> {
                   label: Text(_review ? 'Masquer mes erreurs' : 'Revoir mes erreurs (${wrong.length})'),
                 ),
               const SizedBox(height: 10),
-              FilledButton(onPressed: widget.onRestart, child: const Text('Recommencer')),
+              if (widget.onContinue != null) ...[
+                FilledButton(onPressed: widget.onContinue, child: Text(widget.continueLabel ?? 'Continuer')),
+                const SizedBox(height: 10),
+                OutlinedButton(onPressed: widget.onRestart, child: const Text('Recommencer')),
+              ] else
+                FilledButton(onPressed: widget.onRestart, child: const Text('Recommencer')),
               const SizedBox(height: 10),
               TextButton(onPressed: Get.back, child: const Text('Terminer')),
             ],

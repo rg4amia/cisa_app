@@ -35,3 +35,30 @@ class QuizResult {
 
   Map<String, dynamic> toJson() => {'best': best, 'last': last, 'attempts': attempts};
 }
+
+/// Open question (part B or C of the end-of-module evaluation), self-graded out of 10.
+class OpenQuestion {
+  const OpenQuestion({required this.part, required this.text, required this.keyPoints});
+
+  factory OpenQuestion.fromJson(Map<String, dynamic> j) => OpenQuestion(
+        part: j['p'] as String,
+        text: j['q'] as String,
+        keyPoints: (j['k'] as List).cast<String>(),
+      );
+
+  final String part; // 'B' or 'C'
+  final String text;
+  final List<String> keyPoints;
+}
+
+class OpenEval {
+  const OpenEval({required this.scenario, required this.items});
+
+  factory OpenEval.fromJson(Map<String, dynamic> j) => OpenEval(
+        scenario: j['scenario'] as String,
+        items: (j['items'] as List).map((e) => OpenQuestion.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  final String scenario;
+  final List<OpenQuestion> items;
+}

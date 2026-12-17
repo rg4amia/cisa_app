@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../widgets/app_components.dart';
 import '../modules/cisa_domains.dart';
 import '../modules/cisa_modules.dart';
+import 'open_eval_page.dart';
 import 'quiz_controller.dart';
 import 'quiz_models.dart';
 import 'quiz_session_page.dart';
@@ -243,13 +244,9 @@ class _ModuleQuizRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _QuizAction(
-                    label: 'Évaluation · ${quiz.evalCountFor(module)} q.',
-                    result: quiz.evalResultFor(module),
-                    onTap: () => QuizSessionPage.open(
-                      title: 'Module $module · Évaluation',
-                      questions: quiz.evalFor(module),
-                      resultKey: 'e$module',
-                    ),
+                    label: 'Évaluation · /100',
+                    result: quiz.fullResultFor(module),
+                    onTap: () => OpenEvalPage.startFull(module),
                   ),
                 ),
               ],
