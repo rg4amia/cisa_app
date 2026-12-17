@@ -67,7 +67,7 @@ class _DashboardView extends StatelessWidget {
             color: AppTints.blue,
             radius: 28,
             padding: const EdgeInsets.all(20),
-            onTap: () => controller.openModules(next ?? 1),
+            onTap: () => controller.openModuleNumber(next ?? 1),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -109,7 +109,7 @@ class _DashboardView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        Text('Accès rapide aux 14 modules', style: theme.textTheme.titleLarge),
+        Text('Les 14 modules', style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         Obx(
           () => controller.isLoadingModules.value
@@ -132,7 +132,7 @@ class _DashboardView extends StatelessWidget {
                     )
                   : ModuleShortcuts(
                       modules: controller.modules.toList(),
-                      onOpen: controller.openModules,
+                      onOpen: controller.openModule,
                     ),
         ),
       ],
