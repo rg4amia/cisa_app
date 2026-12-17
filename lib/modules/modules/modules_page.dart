@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../home/home_controller.dart';
-import 'cisa_modules.dart';
 
 class ModulesPage extends StatelessWidget {
   const ModulesPage({super.key});
@@ -12,7 +11,23 @@ class ModulesPage extends StatelessWidget {
     final controller = Get.find<HomeController>();
 
     return Obx(() {
+      if (controller.isLoadingModules.value) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      final errorMessage = controller.modulesError.value;
+      if (errorMessage != null) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(errorMessage, textAlign: TextAlign.center),
+          ),
+        );
+      }
+
       final selectedWeek = controller.selectedModuleWeek.value;
+      final modules = controller.modules;
+
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -25,7 +40,7 @@ class ModulesPage extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 16),
-          ...cisaModules.map(
+          ...modules.map(
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(

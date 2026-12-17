@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../modules/cisa_modules.dart';
 import '../modules/modules_page.dart';
 import '../quiz/quiz_page.dart';
 import '../revision/revision_page.dart';
@@ -80,9 +79,26 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(height: 24),
         Text('Accès rapide aux 14 modules', style: theme.textTheme.titleLarge),
         const SizedBox(height: 12),
-        ModuleShortcuts(
-          modules: cisaModules,
-          onOpen: controller.openModules,
+        Obx(
+          () => controller.isLoadingModules.value
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : controller.modulesError.value != null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        controller.modulesError.value!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    )
+                  : ModuleShortcuts(
+                      modules: controller.modules.toList(),
+                      onOpen: controller.openModules,
+                    ),
         ),
       ],
     );
