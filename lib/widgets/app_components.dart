@@ -435,3 +435,25 @@ class AppChoiceButton extends StatelessWidget {
     );
   }
 }
+
+/// Rounded progress bar with a label, e.g. "3 / 14 modules".
+class AppProgressBar extends StatelessWidget {
+  const AppProgressBar({super.key, required this.value, this.height = 10});
+
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: LinearProgressIndicator(
+        value: value.clamp(0, 1),
+        minHeight: height,
+        color: theme.colorScheme.primary,
+        backgroundColor: theme.colorScheme.surface,
+      ),
+    );
+  }
+}

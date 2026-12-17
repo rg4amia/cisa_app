@@ -6,6 +6,7 @@ import '../modules/modules_page.dart';
 import '../quiz/quiz_page.dart';
 import '../revision/revision_page.dart';
 import '../settings/settings_page.dart';
+import '../progress/progress_controller.dart';
 import 'home_controller.dart';
 import 'module_shortcuts.dart';
 
@@ -59,13 +60,31 @@ class _DashboardView extends StatelessWidget {
           subtitle: 'Que veux-tu réviser aujourd’hui ?',
         ),
         const SizedBox(height: 16),
-        const AppTile(
-          title: 'Parcours',
-          subtitle: '24 semaines de progression guidée',
-          icon: Icons.timeline_rounded,
-          color: AppTints.blue,
-          height: 150,
-        ),
+        Obx(() {
+          final progress = Get.find<ProgressController>();
+          final next = progress.nextModule;
+          return AppSurfaceCard(
+            color: AppTints.blue,
+            radius: 28,
+            padding: const EdgeInsets.all(20),
+            onTap: () => controller.openModules(next ?? 1),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Parcours', style: theme.textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  next == null
+                      ? 'Bravo, les 14 modules sont terminés'
+                      : '${progress.doneCount} / ${ProgressController.totalModules} modules · reprendre au module $next',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                AppProgressBar(value: progress.ratio),
+              ],
+            ),
+          );
+        }),
         const SizedBox(height: 12),
         const Row(
           children: [

@@ -3,15 +3,25 @@ import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
 import '../home/home_controller.dart';
+import '../progress/progress_controller.dart';
+import 'cisa_domains.dart';
 import 'module_detail_page.dart';
 
-class ModulesPage extends StatelessWidget {
+class ModulesPage extends StatefulWidget {
   const ModulesPage({super.key});
+
+  @override
+  State<ModulesPage> createState() => _ModulesPageState();
+}
+
+class _ModulesPageState extends State<ModulesPage> {
+  int? _domain; // null = all
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HomeController>();
     final theme = Theme.of(context);
+    final progress = Get.find<ProgressController>();
 
     return Obx(() {
       if (controller.isLoadingModules.value) {
@@ -33,10 +43,64 @@ class ModulesPage extends StatelessWidget {
         children: [
           const AppPageHeader(
             title: 'Modules CISA',
-            subtitle: 'Les 14 semaines du parcours avec objectifs, points clés et cours complet.',
+            subtitle: '14 semaines pour préparer l’examen, domaine par domaine.',
           ),
           const SizedBox(height: 16),
-          ...controller.modules.map(
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text('Ma progression', style: theme.textTheme.titleMedium)),
+                    Text('${progress.doneCount} / ${ProgressController.totalModules} modules',
+                        style: theme.textTheme.labelLarge),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                AppProgressBar(value: progress.ratio),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                AppPillChip(
+                  label: 'Tous (${controller.modules.length})',
+                  selected: _domain == null,
+                  onTap: () => setState(() => _domain = null),
+                ),
+                for (final d in CisaDomain.all) ...[
+                  const SizedBox(width: 8),
+                  AppPillChip(
+                    label: d.short,
+                    selected: _domain == d.id,
+                    onTap: () => setState(() => _domain = d.id),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_domain != null) ...[
+            Builder(builder: (_) {
+              final d = CisaDomain.all.firstWhere((x) => x.id == _domain);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12, left: 4),
+                child: Text(
+                  d.weight == null ? d.name : '${d.name} · ${d.weight} de l’examen',
+                  style: theme.textTheme.labelMedium,
+                ),
+              );
+            }),
+          ],
+          ...controller.modules
+              .where((m) => _domain == null || CisaDomain.forModule(m.module).id == _domain)
+              .map(
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: AppSurfaceCard(
@@ -51,7 +115,7 @@ class ModulesPage extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 22,
-                      backgroundColor: theme.colorScheme.surface,
+                      backgroundColor: CisaDomain.forModule(module.module).color,
                       foregroundColor: theme.colorScheme.primary,
                       child: Text('${module.week}', style: theme.textTheme.titleMedium),
                     ),
@@ -67,7 +131,10 @@ class ModulesPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
+                    if (progress.isDone(module.module))
+                      Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary)
+                    else
+                      Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
                   ],
                 ),
               ),
