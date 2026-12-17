@@ -28,3 +28,4 @@ flutter:
   assets:
     - assets/modules/
     - assets/qcm/
+    - assets/eval/

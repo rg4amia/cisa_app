@@ -24,6 +24,17 @@ void main() {
         expect(q.answer, inInclusiveRange(0, 3));
       }
     }
+    var evalTotal = 0;
+    for (var m = 1; m <= 14; m++) {
+      expect(quiz.evalCountFor(m), 10);
+      evalTotal += quiz.evalCountFor(m);
+      for (final q in quiz.evalFor(m)) {
+        expect(q.options.length, 4);
+        expect(q.options.every((o) => o.trim().isNotEmpty), isTrue);
+        expect(q.answer, inInclusiveRange(0, 3));
+      }
+    }
+    expect(evalTotal, 140);
     expect(quiz.mixed(count: 20).length, 20);
     expect(quiz.mixed(count: 15, modules: CisaDomain.modulesOf(4)).every((q) => q.module >= 12), isTrue);
 

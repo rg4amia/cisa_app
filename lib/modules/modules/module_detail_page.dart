@@ -250,16 +250,34 @@ class _QuizButton extends StatelessWidget {
     final quiz = Get.find<QuizController>();
     return Obx(() {
       if (!quiz.ready.value) return const SizedBox.shrink();
-      final n = quiz.countFor(module);
       final r = quiz.resultFor(module);
-      return OutlinedButton.icon(
-        onPressed: () => QuizSessionPage.open(
-          title: 'Module $module',
-          questions: quiz.questionsFor(module),
-          resultKey: 'm$module',
-        ),
-        icon: const Icon(Icons.quiz_rounded),
-        label: Text(r == null ? 'S’entraîner : QCM ($n questions)' : 'Refaire le QCM · meilleur ${r.best} %'),
+      final e = quiz.evalResultFor(module);
+      return Column(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => QuizSessionPage.open(
+              title: 'Module $module · QCM',
+              questions: quiz.questionsFor(module),
+              resultKey: 'm$module',
+            ),
+            icon: const Icon(Icons.quiz_rounded),
+            label: Text(r == null
+                ? 'S’entraîner : QCM (${quiz.countFor(module)} questions)'
+                : 'Refaire le QCM · meilleur ${r.best} %'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => QuizSessionPage.open(
+              title: 'Module $module · Évaluation',
+              questions: quiz.evalFor(module),
+              resultKey: 'e$module',
+            ),
+            icon: const Icon(Icons.assignment_turned_in_outlined),
+            label: Text(e == null
+                ? 'Évaluation de fin de module (${quiz.evalCountFor(module)} questions)'
+                : 'Refaire l’évaluation · meilleur ${e.best} %'),
+          ),
+        ],
       );
     });
   }

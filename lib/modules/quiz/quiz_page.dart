@@ -5,6 +5,7 @@ import '../../widgets/app_components.dart';
 import '../modules/cisa_domains.dart';
 import '../modules/cisa_modules.dart';
 import 'quiz_controller.dart';
+import 'quiz_models.dart';
 import 'quiz_session_page.dart';
 
 class QuizPage extends StatelessWidget {
@@ -198,52 +199,99 @@ class _ModuleQuizRow extends StatelessWidget {
     final quiz = Get.find<QuizController>();
     final theme = Theme.of(context);
     final title = cisaModules.firstWhere((c) => c.module == module).title;
-    final result = quiz.resultFor(module);
-    final passed = result != null && result.best >= QuizController.passPct;
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: AppSurfaceCard(
-        radius: 20,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        onTap: () => QuizSessionPage.open(
-          title: 'Module $module',
-          questions: quiz.questionsFor(module),
-          resultKey: 'm$module',
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
-              child: Text('$module', style: theme.textTheme.titleMedium),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge),
-                  const SizedBox(height: 2),
-                  Text('${quiz.countFor(module)} questions', style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (result == null)
-              Icon(Icons.play_arrow_rounded, color: theme.colorScheme.primary)
-            else
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: passed ? const Color(0xFFD5F0DD) : const Color(0xFFF8DAD3),
-                  borderRadius: BorderRadius.circular(999),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
+                  child: Text('$module', style: theme.textTheme.titleMedium),
                 ),
-                child: Text('${result.best} %', style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _QuizAction(
+                    label: 'QCM · ${quiz.countFor(module)} q.',
+                    result: quiz.resultFor(module),
+                    onTap: () => QuizSessionPage.open(
+                      title: 'Module $module · QCM',
+                      questions: quiz.questionsFor(module),
+                      resultKey: 'm$module',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _QuizAction(
+                    label: 'Évaluation · ${quiz.evalCountFor(module)} q.',
+                    result: quiz.evalResultFor(module),
+                    onTap: () => QuizSessionPage.open(
+                      title: 'Module $module · Évaluation',
+                      questions: quiz.evalFor(module),
+                      resultKey: 'e$module',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizAction extends StatelessWidget {
+  const _QuizAction({required this.label, required this.result, required this.onTap});
+
+  final String label;
+  final QuizResult? result;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = result;
+    final passed = r != null && r.best >= QuizController.passPct;
+    return Material(
+      color: r == null ? theme.colorScheme.surface : (passed ? const Color(0xFFD5F0DD) : const Color(0xFFF8DAD3)),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              if (r == null)
+                Icon(Icons.play_arrow_rounded, size: 18, color: theme.colorScheme.primary)
+              else
+                Text('${r.best} %', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+            ],
+          ),
         ),
       ),
     );

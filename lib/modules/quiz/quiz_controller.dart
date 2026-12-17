@@ -14,6 +14,7 @@ class QuizController extends GetxController {
   static const _prefsKey = 'quiz_results';
 
   final _bank = <int, List<QuizQuestion>>{};
+  final _eval = <int, List<QuizQuestion>>{};
   final ready = false.obs;
   final results = <String, QuizResult>{}.obs;
 
@@ -28,6 +29,10 @@ class QuizController extends GetxController {
       for (var m = 1; m <= 14; m++) {
         final raw = await rootBundle.loadString('assets/qcm/module_$m.json');
         _bank[m] = (jsonDecode(raw) as List)
+            .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
+            .toList();
+        final rawEval = await rootBundle.loadString('assets/eval/module_$m.json');
+        _eval[m] = (jsonDecode(rawEval) as List)
             .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
             .toList();
       }
@@ -48,6 +53,13 @@ class QuizController extends GetxController {
 
   List<QuizQuestion> questionsFor(int module) => List.of(_bank[module] ?? const []);
 
+  /// End-of-module evaluation, part A (multiple choice).
+  List<QuizQuestion> evalFor(int module) => List.of(_eval[module] ?? const []);
+
+  int evalCountFor(int module) => _eval[module]?.length ?? 0;
+
+  QuizResult? evalResultFor(int module) => results['e$module'];
+
   int countFor(int module) => _bank[module]?.length ?? 0;
 
   int get totalQuestions => _bank.values.fold(0, (a, l) => a + l.length);
@@ -65,13 +77,15 @@ class QuizController extends GetxController {
   int? domainScore(CisaDomain d) {
     final scores = [
       for (final m in CisaDomain.modulesOf(d.id))
-        if (results['m$m'] != null) results['m$m']!.best,
+        for (final k in ['m$m', 'e$m'])
+          if (results[k] != null) results[k]!.best,
     ];
     if (scores.isEmpty) return null;
     return (scores.reduce((a, b) => a + b) / scores.length).round();
   }
 
-  int attemptedIn(CisaDomain d) => CisaDomain.modulesOf(d.id).where((m) => results['m$m'] != null).length;
+  int attemptedIn(CisaDomain d) =>
+      CisaDomain.modulesOf(d.id).where((m) => results['m$m'] != null || results['e$m'] != null).length;
 
   Future<void> record(String key, int correct, int total) async {
     if (total == 0) return;
