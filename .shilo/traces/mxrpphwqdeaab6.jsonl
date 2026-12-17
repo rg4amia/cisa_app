@@ -1,0 +1,15 @@
+{"t":"2026-12-17T15:47:23.329Z","stage":"run","name":"turn","detail":"mode=full"}
+{"t":"2026-12-17T15:47:28.270Z","stage":"tool","name":"graph_query","ok":true,"detail":"Graphe graphify : Flutter app entry, home page, modules, and any SQLite or per"}
+{"t":"2026-12-17T15:47:31.714Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/app/app.dart · Lecture de lib/modules/home/home_page.dart · Lecture de lib/modules/home/home_controller.dart · Lecture de lib/modules/home/home_binding.dart · Lecture de pubspec.yaml"}
+{"t":"2026-12-17T15:47:31.927Z","stage":"tool","name":"graph_query","ok":true,"detail":"Graphe graphify : sqflite drift sqlite shared_preferences persistence database"}
+{"t":"2026-12-17T15:47:38.748Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/modules/cisa_modules.dart · Lecture de lib/modules/modules/modules_page.dart"}
+{"t":"2026-12-17T15:47:38.759Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : sqflite · Recherche : drift · Recherche : sqlite · Recherche : DatabaseHelper · Recherche : openDatabase · Recherche : GetStorage · Recherche : Hive"}
+{"t":"2026-12-17T15:47:45.318Z","stage":"tool","name":"list_dir","ok":true,"detail":"Liste de lib"}
+{"t":"2026-12-17T15:47:45.605Z","stage":"tool","name":"graph_query","ok":true,"detail":"Graphe graphify : main.dart entry point and app startup in Flutter project"}
+{"t":"2026-12-17T15:47:49.393Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/main.dart · Lecture de lib/modules/home/module_shortcuts.dart · Lecture de lib/modules/home/module_shortcuts_stub.dart · Lecture de lib/modules/home/module_shortcuts_web.dart"}
+{"t":"2026-12-17T15:47:49.520Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : Get.put\\( · Recherche : Get.lazyPut\\( · Recherche : HomeController · Recherche : ModuleShortcuts"}
+{"t":"2026-12-17T15:47:55.551Z","stage":"tool","name":"update_plan","ok":true,"detail":"Plan mis à jour"}
+{"t":"2026-12-17T15:48:29.088Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de pubspec.yaml"}
+{"t":"2026-12-17T15:50:50.600Z","stage":"tool","name":"list_dir","ok":true,"detail":"Liste de test"}
+{"t":"2026-12-17T15:50:50.740Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : flutter_test · Recherche : testWidgets · Recherche : group\\("}
+{"t":"2026-12-17T15:50:53.637Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de test/widget_test.dart"}
