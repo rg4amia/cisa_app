@@ -2,77 +2,305 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
+  static const _bg = Color(0xFFF6F8FC);
+  static const _surface = Color(0xFFFFFFFF);
+  static const _surfaceSoft = Color(0xFFF2F4FA);
+  static const _border = Color(0xFFD9E0EC);
+  static const _borderStrong = Color(0xFFB9C4D6);
+  static const _text = Color(0xFF17324D);
+  static const _textMuted = Color(0xFF6F7E91);
+  static const _accent = Color(0xFF173B63);
+  static const _accentSoft = Color(0xFFEAF0F8);
+  static const _success = Color(0xFF4DCB8B);
+  static const _warning = Color(0xFFF4C95D);
+  static const _danger = Color(0xFFE76F51);
+
   static ThemeData get light {
-    const seed = Color(0xFF2563EB);
     final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
+      seedColor: _accent,
       brightness: Brightness.light,
+      surface: _surface,
+      surfaceContainerHighest: _surfaceSoft,
+    ).copyWith(
+      primary: _accent,
+      onPrimary: Colors.white,
+      secondary: const Color(0xFF4FB6B0),
+      onSecondary: Colors.white,
+      surface: _surface,
+      onSurface: _text,
+      surfaceContainerHighest: _surfaceSoft,
+      outline: _border,
+      outlineVariant: _borderStrong,
+      error: _danger,
+      onError: Colors.white,
     );
+
+    final baseText = GoogleFonts.interTextTheme();
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: scheme.copyWith(
-        surface: const Color(0xFFF8FAFC),
-        onSurface: const Color(0xFF0F172A),
-        surfaceContainerHighest: const Color(0xFFE2E8F0),
+      brightness: Brightness.light,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: _bg,
+      textTheme: baseText.copyWith(
+        displayLarge: GoogleFonts.inter(fontSize: 40, fontWeight: FontWeight.w800, height: 1.06, color: _text),
+        displayMedium: GoogleFonts.inter(fontSize: 32, fontWeight: FontWeight.w800, height: 1.08, color: _text),
+        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w800, height: 1.1, color: _text),
+        headlineMedium: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, height: 1.12, color: _text),
+        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, height: 1.2, color: _text),
+        titleMedium: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: _text),
+        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, height: 1.45, color: _text),
+        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400, height: 1.45, color: _textMuted),
+        labelLarge: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, height: 1.15, color: _text),
+        labelMedium: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, height: 1.15, color: _textMuted),
       ),
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-      textTheme: GoogleFonts.interTextTheme().copyWith(
-        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
-        headlineMedium: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w700),
-        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
-        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
-        labelLarge: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+      appBarTheme: AppBarTheme(
+        backgroundColor: _bg,
+        foregroundColor: _text,
+        elevation: 0,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 72,
+        titleTextStyle: GoogleFonts.inter(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: _text,
+        ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: _surface,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: _border, width: 1),
+        ),
       ),
-      appBarTheme: const AppBarTheme(
-        centerTitle: false,
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: _accent,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _accent,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          textStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          elevation: 0,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _text,
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          side: const BorderSide(color: _borderStrong, width: 1),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: _accent,
+          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: _surfaceSoft,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        hintStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, color: _textMuted),
+        labelStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: _text),
+        helperStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w400, color: _textMuted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: _borderStrong, width: 1.2),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: _borderStrong, width: 1.2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: _accent, width: 1.8),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: _danger, width: 1.8),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: _danger, width: 1.8),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: _surface,
         elevation: 0,
+        indicatorColor: _accentSoft,
+        labelTextStyle: WidgetStatePropertyAll(
+          GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: _text),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: _accent, size: 26);
+          }
+          return const IconThemeData(color: _textMuted, size: 26);
+        }),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return _accent;
+          }
+          return _surface;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return _accentSoft;
+          }
+          return const Color(0xFFE6EAF1);
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(_border),
+      ),
+      dividerTheme: const DividerThemeData(color: _border, thickness: 1, space: 1),
+      iconTheme: const IconThemeData(color: _text, size: 24),
+      extensions: const <ThemeExtension<dynamic>>[
+        _AppPalette(
+          bg: _bg,
+          surface: _surface,
+          surfaceSoft: _surfaceSoft,
+          border: _border,
+          text: _text,
+          textMuted: _textMuted,
+          accent: _accent,
+          accentSoft: _accentSoft,
+          success: _success,
+          warning: _warning,
+          danger: _danger,
+        ),
+      ],
     );
   }
 
   static ThemeData get dark {
-    const seed = Color(0xFF60A5FA);
     final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
+      seedColor: _accent,
       brightness: Brightness.dark,
+    ).copyWith(
+      primary: const Color(0xFF8DB4FF),
+      surface: const Color(0xFF0F172A),
+      onSurface: const Color(0xFFF8FAFC),
+      surfaceContainerHighest: const Color(0xFF1E293B),
+      outline: const Color(0xFF334155),
+      outlineVariant: const Color(0xFF475569),
+      error: const Color(0xFFF28B74),
+      onError: const Color(0xFF111827),
     );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: scheme.copyWith(
-        surface: const Color(0xFF0F172A),
-        onSurface: const Color(0xFFE2E8F0),
-        surfaceContainerHighest: const Color(0xFF1E293B),
-      ),
-      scaffoldBackgroundColor: const Color(0xFF020617),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).copyWith(
-        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
-        headlineMedium: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w700),
-        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
-        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
-        labelLarge: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+      brightness: Brightness.dark,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(0xFF0B1220),
+      textTheme: GoogleFonts.interTextTheme().copyWith(
+        headlineLarge: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white),
+        headlineMedium: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+        titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+        bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFE2E8F0)),
+        bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400, color: const Color(0xFFCBD5E1)),
       ),
       cardTheme: CardThemeData(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF111B2F),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: Color(0xFF243248), width: 1),
+        ),
       ),
-      appBarTheme: const AppBarTheme(
-        centerTitle: false,
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-      ),
+    );
+  }
+}
+
+class _AppPalette extends ThemeExtension<_AppPalette> {
+  const _AppPalette({
+    required this.bg,
+    required this.surface,
+    required this.surfaceSoft,
+    required this.border,
+    required this.text,
+    required this.textMuted,
+    required this.accent,
+    required this.accentSoft,
+    required this.success,
+    required this.warning,
+    required this.danger,
+  });
+
+  final Color bg;
+  final Color surface;
+  final Color surfaceSoft;
+  final Color border;
+  final Color text;
+  final Color textMuted;
+  final Color accent;
+  final Color accentSoft;
+  final Color success;
+  final Color warning;
+  final Color danger;
+
+  @override
+  _AppPalette copyWith({
+    Color? bg,
+    Color? surface,
+    Color? surfaceSoft,
+    Color? border,
+    Color? text,
+    Color? textMuted,
+    Color? accent,
+    Color? accentSoft,
+    Color? success,
+    Color? warning,
+    Color? danger,
+  }) {
+    return _AppPalette(
+      bg: bg ?? this.bg,
+      surface: surface ?? this.surface,
+      surfaceSoft: surfaceSoft ?? this.surfaceSoft,
+      border: border ?? this.border,
+      text: text ?? this.text,
+      textMuted: textMuted ?? this.textMuted,
+      accent: accent ?? this.accent,
+      accentSoft: accentSoft ?? this.accentSoft,
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      danger: danger ?? this.danger,
+    );
+  }
+
+  @override
+  _AppPalette lerp(ThemeExtension<_AppPalette>? other, double t) {
+    if (other is! _AppPalette) return this;
+    return _AppPalette(
+      bg: Color.lerp(bg, other.bg, t) ?? bg,
+      surface: Color.lerp(surface, other.surface, t) ?? surface,
+      surfaceSoft: Color.lerp(surfaceSoft, other.surfaceSoft, t) ?? surfaceSoft,
+      border: Color.lerp(border, other.border, t) ?? border,
+      text: Color.lerp(text, other.text, t) ?? text,
+      textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
+      accent: Color.lerp(accent, other.accent, t) ?? accent,
+      accentSoft: Color.lerp(accentSoft, other.accentSoft, t) ?? accentSoft,
+      success: Color.lerp(success, other.success, t) ?? success,
+      warning: Color.lerp(warning, other.warning, t) ?? warning,
+      danger: Color.lerp(danger, other.danger, t) ?? danger,
     );
   }
 }

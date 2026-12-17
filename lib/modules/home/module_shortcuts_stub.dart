@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/app_components.dart';
 import '../modules/cisa_modules.dart';
 
 Widget buildModuleShortcuts(
@@ -16,53 +17,27 @@ Widget buildModuleShortcuts(
     childAspectRatio: 1.55,
     children: modules
         .map(
-          (module) => _ModuleChip(
-            title: 'Semaine ${module.week}',
-            subtitle: module.title,
+          (module) => AppSurfaceCard(
+            padding: const EdgeInsets.all(14),
+            radius: 24,
             onTap: () => onOpen(module.week),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Semaine ${module.week}', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  module.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
           ),
         )
         .toList(),
   );
-}
-
-class _ModuleChip extends StatelessWidget {
-  const _ModuleChip({required this.title, required this.subtitle, required this.onTap});
-
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(title, style: theme.textTheme.titleMedium),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -19,6 +19,7 @@ Widget buildModuleShortcuts(
 
   if (_registeredViewTypes.add(viewType)) {
     ui_web.platformViewRegistry.registerViewFactory(viewType, (int viewId) {
+      final colors = Theme.of(context).colorScheme;
       final root = html.DivElement()
         ..style.display = 'grid'
         ..style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))'
@@ -30,9 +31,10 @@ Widget buildModuleShortcuts(
           ..type = 'button'
           ..style.height = '150px'
           ..style.padding = '14px'
-          ..style.borderRadius = '16px'
-          ..style.border = '1px solid rgba(148, 163, 184, 0.7)'
-          ..style.backgroundColor = 'transparent'
+          ..style.borderRadius = '24px'
+          ..style.border = '1px solid ${colors.outlineVariant.withValues(alpha: 0.72).toCssRgba()}'
+          ..style.backgroundColor = colors.surface.toCssRgba()
+          ..style.boxShadow = '0 8px 24px rgba(15, 23, 42, 0.06)'
           ..style.textAlign = 'left'
           ..style.cursor = 'pointer'
           ..style.display = 'flex'
@@ -44,12 +46,14 @@ Widget buildModuleShortcuts(
 
         final title = html.DivElement()
           ..text = 'Semaine ${module.week}'
-          ..style.fontWeight = '600';
+          ..style.fontWeight = '600'
+          ..style.color = colors.onSurface.toCssRgba();
 
         final subtitle = html.DivElement()
           ..text = module.title
           ..style.opacity = '0.78'
-          ..style.lineHeight = '1.3';
+          ..style.lineHeight = '1.3'
+          ..style.color = colors.onSurfaceVariant.toCssRgba();
 
         button.children.addAll([title, subtitle]);
         button.onClick.listen((_) => onOpen(module.week));
@@ -64,4 +68,8 @@ Widget buildModuleShortcuts(
     height: ((modules.length / 2).ceil() * 162).toDouble(),
     child: HtmlElementView(viewType: viewType),
   );
+}
+
+extension on Color {
+  String toCssRgba() => 'rgba($red, $green, $blue, ${opacity.toStringAsFixed(3)})';
 }

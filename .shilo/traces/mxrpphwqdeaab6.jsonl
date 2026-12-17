@@ -61,3 +61,43 @@
 {"t":"2026-12-17T17:07:12.722Z","stage":"routing","name":"followUps","ok":true,"detail":"Lancer les tests · Vérifier le rendu · Auditer SQLite"}
 {"t":"2026-12-17T17:16:38.764Z","stage":"run","name":"turn","detail":"mode=full"}
 {"t":"2026-12-17T17:22:56.061Z","stage":"run","name":"turn","detail":"mode=full"}
+{"t":"2026-12-17T17:26:05.874Z","stage":"tool","name":"graph_query","ok":true,"detail":"Graphe graphify : modules_page quiz_page cisa_modules and any QCM data or quiz"}
+{"t":"2026-12-17T17:51:20.890Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 1 – Module 1.docx"}
+{"t":"2026-12-17T17:51:20.891Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/quiz/quiz_page.dart"}
+{"t":"2026-12-17T17:51:20.891Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : QCM · Recherche : quiz · Recherche : question · Recherche : answer · Recherche : Option · Recherche : choices"}
+{"t":"2026-12-17T17:51:27.049Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/modules/cisa_modules.dart"}
+{"t":"2026-12-17T17:51:27.226Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 2 – Module 2.docx"}
+{"t":"2026-12-17T17:51:27.227Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 3 – Module 3.docx"}
+{"t":"2026-12-17T17:51:33.792Z","stage":"tool","name":"use_skill","ok":false,"detail":"Compétence inconnue : claude-ui"}
+{"t":"2026-12-17T17:51:40.333Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : class .*Question · Recherche : QuizQuestion · Recherche : questionText · Recherche : correctAnswer · Recherche : options · Recherche : answers"}
+{"t":"2026-12-17T17:52:00.645Z","stage":"tool","name":"list_dir","ok":true,"detail":"Liste de docs-rag"}
+{"t":"2026-12-17T17:52:00.722Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : Formation CISA · Recherche : Module 4 · Recherche : QCM – modèle examen · Recherche : Tableau 1"}
+{"t":"2026-12-17T17:52:09.199Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : Q1\\. · Recherche : QCM · Recherche : Question · Recherche : Corrigé · Recherche : Grille de réponses"}
+{"t":"2026-12-17T17:52:09.374Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 4 – Module 4.docx"}
+{"t":"2026-12-17T17:52:09.375Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 5 – Module 5.docx"}
+{"t":"2026-12-17T17:52:19.365Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 6 – Module 6.docx"}
+{"t":"2026-12-17T17:52:19.366Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 7 – Module 7.docx"}
+{"t":"2026-12-17T17:52:19.393Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 8 – Module 8.docx"}
+{"t":"2026-12-17T17:52:19.394Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 9 – Module 9.docx"}
+{"t":"2026-12-17T17:52:19.394Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 10 – Module 10.docx"}
+{"t":"2026-12-17T17:52:26.557Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 11 – Module 11.docx"}
+{"t":"2026-12-17T17:52:26.559Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 12 – Module 12.docx"}
+{"t":"2026-12-17T17:52:26.559Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 13 – Module 13.docx"}
+{"t":"2026-12-17T17:52:26.559Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 14 – Module 14.docx"}
+{"t":"2026-12-17T17:52:26.559Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/modules/cisa_modules.dart"}
+{"t":"2026-12-17T17:52:49.627Z","stage":"tool","name":"update_plan","ok":true,"detail":"Plan mis à jour"}
+{"t":"2026-12-17T17:52:57.056Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : name: archive · Recherche : name: xml · Recherche : name: excel · Recherche : name: pdf · Recherche : name: dio · Recherche : name: http · Recherche : name: file_picker · Recherche : name:"}
+{"t":"2026-12-17T17:52:57.129Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : docx · Recherche : DocumentFile · Recherche : Word document · Recherche : archive · Recherche : xml"}
+{"t":"2026-12-17T17:53:11.333Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/modules/modules_page.dart · Lecture de lib/modules/quiz/quiz_page.dart · Lecture de lib/modules/home/home_page.dart · Lecture de lib/modules/home/home_controller.dart"}
+{"t":"2026-12-17T17:53:11.348Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : CisaModuleContent · Recherche : cisaModules · Recherche : selectedModuleWeek · Recherche : modulesError · Recherche : isLoadingModules"}
+{"t":"2026-12-17T17:53:21.349Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de pubspec.yaml"}
+{"t":"2026-12-17T17:53:21.350Z","stage":"tool","name":"list_dir","ok":false,"detail":"Exploration bornée"}
+{"t":"2026-12-17T17:54:31.302Z","stage":"tool","name":"search","ok":true,"detail":"Recherche : Bonne réponse|Réponse correcte|Réponse|QCM|question 1|questi"}
+{"t":"2026-12-17T17:54:31.375Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 11 – Module 11.docx"}
+{"t":"2026-12-17T17:54:31.376Z","stage":"tool","name":"read_document","ok":true,"detail":"Lecture du document docs-rag/Formation CISA – Semaine 12 – Module 12.docx"}
+{"t":"2026-12-17T17:55:05.802Z","stage":"tool","name":"update_plan","ok":true,"detail":"Plan mis à jour"}
+{"t":"2026-12-17T17:55:29.729Z","stage":"tool","name":"run_command","ok":false,"detail":"Inspecter la structure QCM du Module 1 dans le DOCX"}
+{"t":"2026-12-17T17:55:36.384Z","stage":"tool","name":"run_command","ok":false,"detail":"Inspecter la structure QCM du Module 1 dans le DOCX"}
+{"t":"2026-12-17T17:55:40.671Z","stage":"tool","name":"run_command","ok":true,"detail":"Inspecter la structure QCM du Module 1 dans le DOCX"}
+{"t":"2026-12-17T17:56:07.777Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de lib/modules/modules/cisa_module_repository_mobile.dart · Lecture de lib/modules/modules/cisa_module_repository_web.dart · Lecture de lib/modules/modules/cisa_modules.dart · Lecture de lib/m"}
+{"t":"2026-12-17T17:56:07.778Z","stage":"tool","name":"read_file","ok":true,"detail":"Lecture de pubspec.yaml"}

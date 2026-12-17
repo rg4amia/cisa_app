@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../widgets/app_components.dart';
 import '../home/home_controller.dart';
 
 class ModulesPage extends StatelessWidget {
@@ -29,21 +30,19 @@ class ModulesPage extends StatelessWidget {
       final modules = controller.modules;
 
       return ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
         children: [
-          Text('Modules CISA', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          Text(
-            'Les 14 semaines du parcours avec objectifs, points clés et résumé.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+          const AppPageHeader(
+            title: 'Modules CISA',
+            subtitle: 'Les 14 semaines du parcours avec objectifs, points clés et résumé.',
           ),
           const SizedBox(height: 16),
           ...modules.map(
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
+              child: AppSurfaceCard(
+                padding: EdgeInsets.zero,
+                radius: 28,
                 child: ExpansionTile(
                   initiallyExpanded: module.week == selectedWeek,
                   onExpansionChanged: (expanded) {
@@ -51,30 +50,28 @@ class ModulesPage extends StatelessWidget {
                       controller.selectedModuleWeek.value = module.week;
                     }
                   },
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
                   leading: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                    child: Text('${module.week}'),
+                    radius: 22,
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    child: Text('${module.week}', style: Theme.of(context).textTheme.titleMedium),
                   ),
                   title: Text('Semaine ${module.week} · Module ${module.module}'),
                   subtitle: Text(module.title),
                   children: [
-                    _SectionTitle(title: 'Objectifs'),
+                    const AppSectionTitle(title: 'Objectifs'),
                     const SizedBox(height: 8),
-                    ...module.goals.map(
-                      (goal) => _Bullet(text: goal),
-                    ),
-                    const SizedBox(height: 16),
-                    _SectionTitle(title: 'Points clés'),
+                    ...module.goals.map((goal) => AppBullet(text: goal)),
+                    const SizedBox(height: 12),
+                    const AppSectionTitle(title: 'Points clés'),
                     const SizedBox(height: 8),
-                    ...module.keyPoints.map(
-                      (point) => _Bullet(text: point),
-                    ),
-                    const SizedBox(height: 16),
-                    _SectionTitle(title: 'Résumé'),
+                    ...module.keyPoints.map((point) => AppBullet(text: point)),
+                    const SizedBox(height: 12),
+                    const AppSectionTitle(title: 'Résumé'),
                     const SizedBox(height: 8),
-                    Text(module.summary),
+                    Text(module.summary, style: Theme.of(context).textTheme.bodyLarge),
                   ],
                 ),
               ),
@@ -83,40 +80,5 @@ class ModulesPage extends StatelessWidget {
         ],
       );
     });
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(title, style: Theme.of(context).textTheme.titleMedium);
-  }
-}
-
-class _Bullet extends StatelessWidget {
-  const _Bullet({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Icon(Icons.circle, size: 8),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text)),
-        ],
-      ),
-    );
   }
 }
