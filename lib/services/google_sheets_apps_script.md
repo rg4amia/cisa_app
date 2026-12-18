@@ -9,159 +9,89 @@ L’application Flutter enverra des requêtes JSON à l’URL de déploiement.
 - `webAppUrl` : URL `/exec` du web app Apps Script
 - `apiKey` : clé secrète partagée entre Flutter et Apps Script
 
-## Schéma recommandé de la feuille
+## Schéma de la feuille
 
-Crée trois onglets :
-- `progression`
-- `annotations`
-- `settings`
+Trois onglets, **une ligne par donnée et par utilisateur Clerk** (`user_id` en première colonne) :
+- `progression` : `user_id | email | module | done_at_utc`
+- `annotations` : `user_id | email | id | module | anchor | quote | tags | note | updated_at_utc`
+- `settings` : `user_id | email | key | value`
 
-### Onglet `progression`
-| module | done_at_utc |
-|---|---|
-| 1 | 2026-12-18T19:30:00Z |
-
-### Onglet `annotations`
-| id | module | anchor | quote | tags | note | updated_at_utc |
-|---|---|---|---|---|---|---|
-
-### Onglet `settings`
-| key | value |
-|---|---|
-| themeMode | system |
-| fontFamily | Figtree |
-| textScale | 1.0 |
-| studyDays | [1,2,3,4,5] |
+Les onglets sont créés automatiquement au premier push.
 
 ## Code Apps Script
 
 ```javascript
 const API_KEY = 'A_REMPLACER_PAR_TA_CLE';
 
-function doGet(e) {
-  return handleRequest('GET', e, null);
-}
+const TABS = {
+  progression: ['user_id', 'email', 'module', 'done_at_utc'],
+  annotations: ['user_id', 'email', 'id', 'module', 'anchor', 'quote', 'tags', 'note', 'updated_at_utc'],
+  settings: ['user_id', 'email', 'key', 'value'],
+};
 
 function doPost(e) {
   const body = e && e.postData && e.postData.contents ? JSON.parse(e.postData.contents) : {};
-  return handleRequest('POST', e, body);
-}
-
-function handleRequest(method, e, body) {
-  const action = (method === 'GET' ? e.parameter.action : body.action) || '';
-  const apiKey = (method === 'GET' ? e.parameter.apiKey : body.apiKey) || '';
-  if (apiKey !== API_KEY) {
-    return json_({ ok: false, error: 'forbidden' });
-  }
+  if (body.apiKey !== API_KEY) return json_({ ok: false, error: 'forbidden' });
+  const user = body.user || {};
+  if (!user.id) return json_({ ok: false, error: 'missing_user' });
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (action === 'pull') {
-    return json_({ ok: true, snapshot: readSnapshot_(ss) });
-  }
-  if (action === 'push') {
-    writeSnapshot_(ss, body.payload || {});
+  if (body.action === 'pull') return json_({ ok: true, snapshot: readSnapshot_(ss, user.id) });
+  if (body.action === 'push') {
+    writeSnapshot_(ss, user, body.payload || {});
     return json_({ ok: true });
   }
   return json_({ ok: false, error: 'unknown_action' });
 }
 
-function readSnapshot_(ss) {
-  return {
-    progression: readProgression_(ss),
-    annotations: readAnnotations_(ss),
-    settings: readSettings_(ss),
-  };
-}
-
-function writeSnapshot_(ss, payload) {
-  writeProgression_(ss, payload.progression || []);
-  writeAnnotations_(ss, payload.annotations || []);
-  writeSettings_(ss, payload.settings || {});
-}
-
-function readProgression_(ss) {
-  const sh = ss.getSheetByName('progression');
-  if (!sh) return [];
-  const values = sh.getDataRange().getValues();
-  return values.slice(1).filter(row => row[0]).map(row => Number(row[0]));
-}
-
-function writeProgression_(ss, progression) {
-  const sh = ensureSheet_(ss, 'progression', ['module', 'done_at_utc']);
-  sh.clearContents();
-  sh.getRange(1, 1, 1, 2).setValues([['module', 'done_at_utc']]);
-  progression.forEach((module, index) => {
-    sh.getRange(index + 2, 1, 1, 2).setValues([[module, new Date().toISOString()]]);
-  });
-}
-
-function readAnnotations_(ss) {
-  const sh = ss.getSheetByName('annotations');
-  if (!sh) return [];
-  const values = sh.getDataRange().getValues();
-  return values.slice(1).filter(row => row[0]).map(row => ({
-    id: row[0],
-    module: Number(row[1]),
-    anchor: row[2],
-    quote: row[3],
-    tags: row[4] ? String(row[4]).split('|') : [],
-    note: row[5] || '',
-    updated_at_utc: row[6] || '',
+function readSnapshot_(ss, userId) {
+  const progression = rows_(ss, 'progression', userId).map(r => Number(r[2]));
+  const annotations = rows_(ss, 'annotations', userId).map(r => ({
+    id: r[2], module: Number(r[3]), anchor: r[4], quote: r[5],
+    tags: r[6] ? String(r[6]).split('|') : [], note: r[7] || '', updated_at_utc: r[8] || '',
   }));
+  const settings = {};
+  rows_(ss, 'settings', userId).forEach(r => { settings[r[2]] = parseValue_(r[3]); });
+  return { progression, annotations, settings };
 }
 
-function writeAnnotations_(ss, annotations) {
-  const sh = ensureSheet_(ss, 'annotations', ['id', 'module', 'anchor', 'quote', 'tags', 'note', 'updated_at_utc']);
+function writeSnapshot_(ss, user, payload) {
+  const now = new Date().toISOString();
+  const u = [user.id, user.email || ''];
+  replaceRows_(ss, 'progression', user.id,
+    (payload.progression || []).map(m => u.concat([m, now])));
+  replaceRows_(ss, 'annotations', user.id,
+    (payload.annotations || []).map(a => u.concat([
+      a.id || '', a.module || '', a.anchor || '', a.quote || '',
+      (a.tags || []).join('|'), a.note || '', now])));
+  const settings = payload.settings || {};
+  replaceRows_(ss, 'settings', user.id,
+    Object.keys(settings).map(k => u.concat([k, JSON.stringify(settings[k])])));
+}
+
+// Lignes de l’utilisateur (sans l’en-tête).
+function rows_(ss, name, userId) {
+  const sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getDataRange().getValues().slice(1).filter(r => String(r[0]) === String(userId));
+}
+
+// Remplace uniquement les lignes de cet utilisateur, sans toucher aux autres.
+function replaceRows_(ss, name, userId, newRows) {
+  const headers = TABS[name];
+  let sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  const others = sh.getLastRow() < 2 ? [] :
+    sh.getDataRange().getValues().slice(1).filter(r => String(r[0]) !== String(userId));
+  const all = others.concat(newRows);
   sh.clearContents();
-  sh.getRange(1, 1, 1, 7).setValues([['id', 'module', 'anchor', 'quote', 'tags', 'note', 'updated_at_utc']]);
-  annotations.forEach((item, index) => {
-    sh.getRange(index + 2, 1, 1, 7).setValues([[
-      item.id || '',
-      item.module || '',
-      item.anchor || '',
-      item.quote || '',
-      (item.tags || []).join('|'),
-      item.note || '',
-      new Date().toISOString(),
-    ]]);
-  });
-}
-
-function readSettings_(ss) {
-  const sh = ss.getSheetByName('settings');
-  if (!sh) return {};
-  const values = sh.getDataRange().getValues();
-  return values.slice(1).reduce((acc, row) => {
-    if (row[0]) {
-      acc[row[0]] = parseValue_(row[1]);
-    }
-    return acc;
-  }, {});
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  if (all.length) sh.getRange(2, 1, all.length, headers.length).setValues(all);
 }
 
 function parseValue_(value) {
   if (typeof value !== 'string') return value;
-  try {
-    return JSON.parse(value);
-  } catch (_) {
-    return value;
-  }
-}
-
-function writeSettings_(ss, settings) {
-  const sh = ensureSheet_(ss, 'settings', ['key', 'value']);
-  sh.clearContents();
-  sh.getRange(1, 1, 1, 2).setValues([['key', 'value']]);
-  Object.keys(settings).forEach((key, index) => {
-    sh.getRange(index + 2, 1, 1, 2).setValues([[key, JSON.stringify(settings[key])]]);
-  });
-}
-
-function ensureSheet_(ss, name, headers) {
-  let sh = ss.getSheetByName(name);
-  if (!sh) sh = ss.insertSheet(name);
-  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
-  return sh;
+  try { return JSON.parse(value); } catch (_) { return value; }
 }
 
 function json_(data) {
@@ -170,12 +100,12 @@ function json_(data) {
 ```
 
 ## Procédure
-1. Crée le Google Sheet.
-2. Ouvre Apps Script, colle le code.
-3. Remplace `API_KEY` par une clé secrète de ton choix.
-4. Déploie en Web app.
-5. Copie l’URL `/exec` dans l’écran de connexion de l’app.
-6. Renseigne la même clé secrète dans l’app.
+1. Crée le Google Sheet, ouvre Apps Script et colle le code.
+2. Remplace `API_KEY` par une clé secrète de ton choix, puis déploie en Web app.
+3. Dans le `.env` de l’app : `GOOGLE_SHEETS_WEBAPP_URL` (URL `/exec`) et `GOOGLE_SHEETS_API_KEY` (même clé). Il n’y a plus de champs de saisie dans l’app.
+4. Dans le `.env` : `CLERK_PUBLISHABLE_KEY` (clé `pk_...`).
+
+> L’identifiant Clerk envoyé par l’app range les données par utilisateur, mais ne les authentifie pas : la protection reste la clé partagée. Pour une vraie isolation, vérifie le JWT de session Clerk côté serveur.
 
 ## Règles de synchro
 - L’app reste utilisable hors ligne.

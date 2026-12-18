@@ -21,6 +21,16 @@ class GoogleSheetsSyncConfig {
       );
 }
 
+/// Compte Clerk qui identifie les données dans le sheet.
+class SyncUser {
+  const SyncUser({required this.id, this.email});
+
+  final String id;
+  final String? email;
+
+  Map<String, dynamic> toJson() => {'id': id, 'email': email};
+}
+
 class GoogleSheetsSyncPayload {
   const GoogleSheetsSyncPayload({
     required this.progression,
@@ -83,13 +93,14 @@ class GoogleSheetsSyncService {
     }
   }
 
-  Future<void> push(GoogleSheetsSyncPayload payload) async {
+  Future<void> push(GoogleSheetsSyncPayload payload, SyncUser user) async {
     if (_busy || !isConfigured) return;
     _busy = true;
     try {
       final response = await _post({
         'apiKey': _config!.apiKey,
         'action': 'push',
+        'user': user.toJson(),
         'payload': payload.toJson(),
       });
       final decoded = _decode(response.body);
@@ -102,11 +113,15 @@ class GoogleSheetsSyncService {
   }
 
   /// Returns the server snapshot; the API key travels in the POST body.
-  Future<Map<String, dynamic>?> pull() async {
+  Future<Map<String, dynamic>?> pull(SyncUser user) async {
     if (_busy || !isConfigured) return null;
     _busy = true;
     try {
-      final response = await _post({'apiKey': _config!.apiKey, 'action': 'pull'});
+      final response = await _post({
+        'apiKey': _config!.apiKey,
+        'action': 'pull',
+        'user': user.toJson(),
+      });
       return _decode(response.body);
     } finally {
       _busy = false;

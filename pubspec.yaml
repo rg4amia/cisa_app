@@ -23,6 +23,8 @@ dependencies:
   http: ^1.7.0
   flutter_dotenv: ^5.2.1
   cached_network_image: ^4.1.2
+  clerk_flutter: ^0.0.18-beta
+  clerk_auth: ^0.0.18-beta
 
 dev_dependencies:
   flutter_test:

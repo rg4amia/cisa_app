@@ -1,6 +1,5 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/google_sheets_sync_service.dart';
 import '../modules/module_annotations.dart';
@@ -8,45 +7,26 @@ import '../progress/progress_controller.dart';
 import '../settings/settings_controller.dart';
 
 class SyncController extends GetxController {
-  static const _urlKey = 'google_sheets_webapp_url';
-  static const _apiKeyKey = 'google_sheets_api_key';
-
-  final webAppUrl = ''.obs;
-  final apiKey = ''.obs;
   final isConnected = false.obs;
   final isSyncing = false.obs;
   final lastError = RxnString();
   final lastSyncedAt = Rxn<DateTime>();
 
+  /// Le web app Apps Script est configuré uniquement via `.env`.
   @override
   void onInit() {
     super.onInit();
-    _load();
-  }
-
-  Future<void> configure({required String webAppUrl, required String apiKey}) async {
-    this.webAppUrl.value = webAppUrl.trim();
-    this.apiKey.value = apiKey.trim();
-    isConnected.value = this.webAppUrl.value.isNotEmpty && this.apiKey.value.isNotEmpty;
+    final url = (dotenv.env['GOOGLE_SHEETS_WEBAPP_URL'] ?? '').trim();
+    final key = (dotenv.env['GOOGLE_SHEETS_API_KEY'] ?? '').trim();
+    isConnected.value = url.isNotEmpty && key.isNotEmpty;
     GoogleSheetsSyncService.instance.setConfig(
-      isConnected.value
-          ? GoogleSheetsSyncConfig(webAppUrl: this.webAppUrl.value, apiKey: this.apiKey.value)
-          : null,
+      isConnected.value ? GoogleSheetsSyncConfig(webAppUrl: url, apiKey: key) : null,
     );
-    await _save();
   }
 
-  Future<void> disconnect() async {
-    webAppUrl.value = '';
-    apiKey.value = '';
-    isConnected.value = false;
-    GoogleSheetsSyncService.instance.setConfig(null);
-    await _save();
-  }
-
-  Future<void> syncNow() async {
+  Future<void> syncNow(SyncUser user) async {
     if (!isConnected.value) {
-      lastError.value = 'Connecte d’abord le web app Apps Script.';
+      lastError.value = 'Synchro non configurée (.env).';
       return;
     }
     isSyncing.value = true;
@@ -68,6 +48,7 @@ class SyncController extends GetxController {
             'reminderMinutes': settings.reminderTime.value.hour * 60 + settings.reminderTime.value.minute,
           },
         ),
+        user,
       );
       lastSyncedAt.value = DateTime.now().toUtc();
     } catch (e) {
@@ -77,15 +58,15 @@ class SyncController extends GetxController {
     }
   }
 
-  Future<void> importSnapshot() async {
+  Future<void> importSnapshot(SyncUser user) async {
     if (!isConnected.value) {
-      lastError.value = 'Connecte d’abord le web app Apps Script.';
+      lastError.value = 'Synchro non configurée (.env).';
       return;
     }
     isSyncing.value = true;
     lastError.value = null;
     try {
-      final response = await GoogleSheetsSyncService.instance.pull();
+      final response = await GoogleSheetsSyncService.instance.pull(user);
       if (response == null) throw Exception('Réponse invalide du serveur.');
       if (response['ok'] == false || response['error'] != null) {
         throw Exception('Import refusé : ${response['error'] ?? 'erreur serveur'}');
@@ -122,41 +103,6 @@ class SyncController extends GetxController {
       lastError.value = e.toString();
     } finally {
       isSyncing.value = false;
-    }
-  }
-
-  Future<void> _save() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_urlKey, webAppUrl.value);
-      await prefs.setString(_apiKeyKey, apiKey.value);
-    } catch (_) {}
-  }
-
-  Future<void> _load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final envUrl = dotenv.env['GOOGLE_SHEETS_WEBAPP_URL'] ?? '';
-      final envKey = dotenv.env['GOOGLE_SHEETS_API_KEY'] ?? '';
-      final savedUrl = prefs.getString(_urlKey) ?? '';
-      final savedKey = prefs.getString(_apiKeyKey) ?? '';
-      final effectiveUrl = savedUrl.isNotEmpty ? savedUrl : envUrl;
-      final effectiveKey = savedKey.isNotEmpty ? savedKey : envKey;
-      webAppUrl.value = effectiveUrl;
-      apiKey.value = effectiveKey;
-      isConnected.value = effectiveUrl.isNotEmpty && effectiveKey.isNotEmpty;
-      GoogleSheetsSyncService.instance.setConfig(
-        isConnected.value ? GoogleSheetsSyncConfig(webAppUrl: effectiveUrl, apiKey: effectiveKey) : null,
-      );
-    } catch (_) {
-      final envUrl = dotenv.env['GOOGLE_SHEETS_WEBAPP_URL'] ?? '';
-      final envKey = dotenv.env['GOOGLE_SHEETS_API_KEY'] ?? '';
-      webAppUrl.value = envUrl;
-      apiKey.value = envKey;
-      isConnected.value = envUrl.isNotEmpty && envKey.isNotEmpty;
-      GoogleSheetsSyncService.instance.setConfig(
-        isConnected.value ? GoogleSheetsSyncConfig(webAppUrl: envUrl, apiKey: envKey) : null,
-      );
     }
   }
 }

@@ -166,7 +166,7 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       Text('Google Sheets', style: theme.textTheme.titleMedium),
                       const SizedBox(height: 4),
-                      const Text('Connexion Apps Script pour sauvegarder progression, tags et réglages UI/UX.'),
+                      const Text('Connexion à ton compte pour sauvegarder progression, tags et réglages.'),
                     ],
                   ),
                 ),
