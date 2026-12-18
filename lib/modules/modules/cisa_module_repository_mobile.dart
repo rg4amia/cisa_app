@@ -4,7 +4,6 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'cisa_modules.dart';
@@ -73,13 +72,8 @@ class CisaModuleRepository {
   }
 
   static Future<void> _seedModules(Database database) async {
-    final count = Sqflite.firstIntValue(
-      await database.rawQuery('SELECT COUNT(*) FROM modules'),
-    );
-    if ((count ?? 0) > 0) {
-      return;
-    }
-
+    // Always upsert: the bundled list is the source of truth, so modules added
+    // in a later release (or edited text) reach devices with an older database.
     final batch = database.batch();
     for (final module in cisaModules) {
       batch.insert(

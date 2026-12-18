@@ -69,6 +69,7 @@ class _DashboardView extends StatelessWidget {
     final controller = Get.find<HomeController>();
 
     return ListView(
+      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
       children: [
         const _Header(),
