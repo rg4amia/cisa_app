@@ -17,16 +17,11 @@ class ModuleShortcuts extends StatelessWidget {
     final theme = Theme.of(context);
     final progress = Get.find<ProgressController>();
 
-    return GridView.builder(
+    return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: modules.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        mainAxisExtent: 160,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
         final module = modules[i];
         final domain = CisaDomain.forModule(module.module);
@@ -40,31 +35,36 @@ class ModuleShortcuts extends StatelessWidget {
               onTap: () => onOpen(module),
               child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
-                          child: Text('${module.week}', style: theme.textTheme.titleMedium),
-                        ),
-                        const Spacer(),
-                        if (done) Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary),
-                      ],
+                    Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
+                      child: Text('${module.week}', style: theme.textTheme.titleMedium),
                     ),
-                    const Spacer(),
-                    Text(
-                      module.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(height: 1.25),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            module.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(height: 1.25),
+                          ),
+                          const SizedBox(height: 2),
+                          Text('Semaine ${module.week} · ${domain.short}', style: theme.textTheme.bodySmall),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text('Semaine ${module.week} · ${domain.short}', style: theme.textTheme.bodySmall),
+                    const SizedBox(width: 8),
+                    Icon(
+                      done ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+                      color: done ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ),

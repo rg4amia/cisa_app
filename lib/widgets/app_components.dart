@@ -290,11 +290,12 @@ class AppSurfaceCard extends StatelessWidget {
 }
 
 class AppFeatureCard extends StatelessWidget {
-  const AppFeatureCard({super.key, required this.title, required this.subtitle, required this.icon});
+  const AppFeatureCard({super.key, required this.title, required this.subtitle, required this.icon, this.onTap});
 
   final String title;
   final String subtitle;
   final IconData icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -302,6 +303,7 @@ class AppFeatureCard extends StatelessWidget {
     return AppSurfaceCard(
       padding: const EdgeInsets.all(14),
       radius: 24,
+      onTap: onTap,
       child: Row(
         children: [
           Container(
