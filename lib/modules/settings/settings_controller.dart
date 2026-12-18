@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../services/daily_goal_service.dart';
 import '../../services/reminder_service.dart';
 import '../activity/activity_controller.dart';
 
@@ -106,15 +105,12 @@ class SettingsController extends GetxController {
   Future<void> _refreshEveningReminder() async {
     if (!Get.isRegistered<ActivityController>()) return;
     final activity = Get.find<ActivityController>();
-    final goalReached = !DailyGoalService.needsReminder(
-      activity.todayStats,
-      questionGoal: activity.questionGoal.value,
-      minuteGoal: activity.minuteGoal.value,
-    );
-    await ReminderService.instance.scheduleEveningConditionally(
+    await ReminderService.instance.refreshEveningReminder(
       enabled: reminderEnabled.value,
       time: reminderTime.value,
-      goalReached: goalReached,
+      stats: activity.todayStats,
+      questionGoal: activity.questionGoal.value,
+      minuteGoal: activity.minuteGoal.value,
     );
   }
 
