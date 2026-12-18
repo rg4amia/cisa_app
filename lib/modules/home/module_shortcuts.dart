@@ -119,9 +119,9 @@ class _ModuleShortcutsState extends State<ModuleShortcuts> {
                                               begin: Alignment.topCenter,
                                               end: Alignment.bottomCenter,
                                               colors: [
-                                                Colors.transparent,
-                                                Colors.black.withValues(alpha: 0.18),
-                                                Colors.black.withValues(alpha: 0.60),
+                                                Colors.black.withValues(alpha: 0.08),
+                                                Colors.black.withValues(alpha: 0.34),
+                                                Colors.black.withValues(alpha: 0.78),
                                               ],
                                             ),
                                           ),
@@ -134,12 +134,15 @@ class _ModuleShortcutsState extends State<ModuleShortcuts> {
                                             height: 46,
                                             alignment: Alignment.center,
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withValues(alpha: 0.82),
+                                              color: Colors.black.withValues(alpha: 0.58),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Text(
                                               '${module.module}',
-                                              style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                                              style: theme.textTheme.titleMedium?.copyWith(
+                                                color: Colors.white,
+                                                shadows: const [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 1))],
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -166,7 +169,8 @@ class _ModuleShortcutsState extends State<ModuleShortcuts> {
                                               Text(
                                                 'Semaine ${module.week} · ${domain.short}',
                                                 style: theme.textTheme.labelMedium?.copyWith(
-                                                  color: Colors.white.withValues(alpha: 0.88),
+                                                  color: Colors.white,
+                                                shadows: const [Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 1))],
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                               ),

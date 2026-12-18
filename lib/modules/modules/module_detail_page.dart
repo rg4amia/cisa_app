@@ -277,9 +277,9 @@ class _Hero extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.16),
-                          Colors.black.withValues(alpha: 0.68),
+                          Colors.black.withValues(alpha: 0.08),
+                          Colors.black.withValues(alpha: 0.34),
+                          Colors.black.withValues(alpha: 0.78),
                         ],
                       ),
                     ),
@@ -292,12 +292,15 @@ class _Hero extends StatelessWidget {
                       height: 52,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.84),
+                        color: Colors.black.withValues(alpha: 0.58),
                         shape: BoxShape.circle,
                       ),
                       child: Text(
                         '${module.module}',
-                        style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 1))],
+                        ),
                       ),
                     ),
                   ),
@@ -330,7 +333,8 @@ class _Hero extends StatelessWidget {
                           'SEMAINE ${module.week} · MODULE ${module.module}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             letterSpacing: 0.8,
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: Colors.white,
+                          shadows: const [Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 1))],
                           ),
                         ),
                         const SizedBox(height: 8),
