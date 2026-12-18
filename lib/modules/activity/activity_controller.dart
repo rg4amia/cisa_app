@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/reminder_service.dart';
 import '../revision/srs_controller.dart' show dayNumber;
+import '../settings/settings_controller.dart';
 
 /// What the learner did on one calendar day.
 class DayStats {
@@ -143,6 +145,21 @@ class ActivityController extends GetxController {
     final d = today;
     log[d] = fn(log[d] ?? const DayStats());
     _save();
+    _refreshEveningReminder();
+  }
+
+  void _refreshEveningReminder() {
+    if (!Get.isRegistered<SettingsController>()) return;
+    final settings = Get.find<SettingsController>();
+    if (!settings.reminderEnabled.value) return;
+    final stats = todayStats;
+    ReminderService.instance.refreshEveningReminder(
+      enabled: true,
+      time: settings.reminderTime.value,
+      stats: stats,
+      questionGoal: questionGoal.value,
+      minuteGoal: minuteGoal.value,
+    );
   }
 
   Future<void> _prefs(Future<void> Function(SharedPreferences p) fn) async {
