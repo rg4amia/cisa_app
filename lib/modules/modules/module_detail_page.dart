@@ -242,51 +242,140 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: domain.color,
+    final imageUrl = moduleImageUrl(module);
+
+    return AppSurfaceCard(
+      radius: 28,
+      padding: EdgeInsets.zero,
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'SEMAINE ${module.week} · MODULE ${module.module}',
-            style: theme.textTheme.labelMedium?.copyWith(
-              letterSpacing: 0.8,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            module.title,
-            style: theme.textTheme.headlineMedium?.copyWith(height: 1.15),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Pill(
-                icon: Icons.layers_rounded,
-                label: domain.weight == null
-                    ? domain.short
-                    : '${domain.short} · ${domain.weight}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 240,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.image_not_supported_rounded,
+                        color: theme.colorScheme.onSurfaceVariant,
+                        size: 40,
+                      ),
+                    ),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.16),
+                          Colors.black.withValues(alpha: 0.68),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    top: 20,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.84),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '${module.module}',
+                        style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 20,
+                    top: 20,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        'Semaine ${module.week}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    right: 20,
+                    bottom: 18,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SEMAINE ${module.week} · MODULE ${module.module}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            letterSpacing: 0.8,
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          module.title,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            height: 1.15,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              if (module.module > 1)
-                const _Pill(icon: Icons.schedule_rounded, label: '10 h'),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final t in tagsOf(module.module)) _Pill(label: '#$t'),
-            ],
-          ),
-        ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Pill(
+                        icon: Icons.layers_rounded,
+                        label: domain.weight == null ? domain.short : '${domain.short} · ${domain.weight}',
+                      ),
+                      if (module.module > 1) const _Pill(icon: Icons.schedule_rounded, label: '10 h'),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final t in tagsOf(module.module)) _Pill(label: '#$t'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

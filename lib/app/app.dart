@@ -26,11 +26,75 @@ class CisaApp extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(settings.textScale.value),
           ),
-          child: child!,
+          child: _AppVectorBackground(child: child!),
         ),
         home: const HomePage(),
         initialBinding: HomeBinding(),
       ),
     );
   }
+}
+
+class _AppVectorBackground extends StatelessWidget {
+  const _AppVectorBackground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.outline.withValues(alpha: 0.18);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+        IgnorePointer(
+          child: CustomPaint(painter: _VectorBackdropPainter(color)),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _VectorBackdropPainter extends CustomPainter {
+  _VectorBackdropPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final fill = Paint()..color = color.withValues(alpha: 0.08);
+    final circles = <Offset>[
+      Offset(size.width * 0.12, size.height * 0.16),
+      Offset(size.width * 0.82, size.height * 0.10),
+      Offset(size.width * 0.76, size.height * 0.78),
+      Offset(size.width * 0.18, size.height * 0.86),
+    ];
+    for (final c in circles) {
+      canvas.drawCircle(c, 86, fill);
+      canvas.drawCircle(c, 86, paint);
+    }
+
+    final path = Path()
+      ..moveTo(size.width * 0.02, size.height * 0.28)
+      ..quadraticBezierTo(size.width * 0.28, size.height * 0.18, size.width * 0.44, size.height * 0.32)
+      ..quadraticBezierTo(size.width * 0.60, size.height * 0.45, size.width * 0.96, size.height * 0.26)
+      ..moveTo(size.width * 0.04, size.height * 0.72)
+      ..quadraticBezierTo(size.width * 0.30, size.height * 0.60, size.width * 0.54, size.height * 0.74)
+      ..quadraticBezierTo(size.width * 0.76, size.height * 0.88, size.width * 0.98, size.height * 0.70);
+    canvas.drawPath(path, paint);
+
+    const gridStep = 96.0;
+    for (var x = 0.0; x < size.width; x += gridStep) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint..color = color.withValues(alpha: 0.06));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VectorBackdropPainter oldDelegate) => oldDelegate.color != color;
 }

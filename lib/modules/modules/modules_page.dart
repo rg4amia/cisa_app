@@ -6,6 +6,7 @@ import '../home/home_controller.dart';
 import '../progress/progress_controller.dart';
 import '../quiz/quiz_controller.dart';
 import 'cisa_domains.dart';
+import 'cisa_modules.dart';
 import 'cisa_tags.dart';
 import 'module_detail_page.dart';
 
@@ -120,47 +121,157 @@ class _ModulesPageState extends State<ModulesPage> {
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: AppSurfaceCard(
-                radius: 24,
+                radius: 28,
+                padding: EdgeInsets.zero,
                 onTap: () {
                   controller.selectedModuleWeek.value = module.week;
                   ModuleDetailPage.open(module);
                 },
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 22,
-                      backgroundColor: CisaDomain.forModule(module.module).color,
-                      foregroundColor: theme.colorScheme.primary,
-                      child: Text('${module.week}', style: theme.textTheme.titleMedium),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Semaine ${module.week} · Module ${module.module}',
-                              style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 2),
-                          Text(module.title, style: theme.textTheme.bodyMedium),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
+                child: SizedBox(
+                  height: 248,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                          child: Stack(
+                            fit: StackFit.expand,
                             children: [
-                              for (final t in tagsOf(module.module))
-                                _MiniTag('#$t', highlighted: t == _tag),
-                              if (quiz.resultFor(module.module) != null)
-                                _MiniTag('QCM ${quiz.resultFor(module.module)!.best} %', filled: true),
+                              Image.network(
+                                moduleImageUrl(module),
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Container(
+                                  color: theme.colorScheme.surfaceContainerHighest,
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.image_not_supported_rounded,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    size: 40,
+                                  ),
+                                ),
+                              ),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.transparent,
+                                      Colors.black.withValues(alpha: 0.18),
+                                      Colors.black.withValues(alpha: 0.60),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                left: 16,
+                                top: 16,
+                                child: Container(
+                                  width: 46,
+                                  height: 46,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '${module.module}',
+                                    style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 14,
+                                top: 14,
+                                child: AnimatedOpacity(
+                                  opacity: progress.isDone(module.module) ? 1 : 0,
+                                  duration: const Duration(milliseconds: 200),
+                                  child: Icon(
+                                    Icons.check_circle_rounded,
+                                    color: theme.colorScheme.secondary,
+                                    size: 28,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                left: 16,
+                                right: 16,
+                                bottom: 14,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Semaine ${module.week} · ${CisaDomain.forModule(module.module).short}',
+                                      style: theme.textTheme.labelMedium?.copyWith(
+                                        color: Colors.white.withValues(alpha: 0.88),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        progress.isDone(module.module) ? 'Module terminé' : 'À travailler',
+                                        style: theme.textTheme.labelSmall?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    if (progress.isDone(module.module))
-                      Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary)
-                    else
-                      Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Semaine ${module.week} · Module ${module.module}',
+                              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              module.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(height: 1.2),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              module.summary,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final t in tagsOf(module.module))
+                                  _MiniTag('#$t', highlighted: t == _tag),
+                                if (quiz.resultFor(module.module) != null)
+                                  _MiniTag('QCM ${quiz.resultFor(module.module)!.best} %', filled: true),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

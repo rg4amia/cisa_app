@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../../widgets/app_components.dart';
 import '../modules/cisa_domains.dart';
 import '../modules/cisa_modules.dart';
 import '../progress/progress_controller.dart';
@@ -19,6 +20,7 @@ class ModuleShortcuts extends StatefulWidget {
 
 class _ModuleShortcutsState extends State<ModuleShortcuts> {
   static const _cardHeight = 190.0;
+  static String imageFor(CisaModuleContent module) => moduleImageUrl(module);
 
   late final PageController _controller;
   int _current = 0;
@@ -82,41 +84,139 @@ class _ModuleShortcutsState extends State<ModuleShortcuts> {
                       padding: EdgeInsets.only(left: i == 0 ? 20 : 0, right: 12),
                       child: Obx(() {
                         final done = progress.isDone(module.module);
-                        return Material(
+                        return AppSurfaceCard(
+                          radius: 28,
+                          padding: EdgeInsets.zero,
                           color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(28),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(28),
-                            onTap: () => widget.onOpen(module),
-                            child: Padding(
-                              padding: const EdgeInsets.all(18),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                          onTap: () => widget.onOpen(module),
+                          child: SizedBox(
+                            width: 278,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        Image.network(
+                                          imageFor(module),
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) => Container(
+                                            color: theme.colorScheme.surfaceContainerHighest,
+                                            alignment: Alignment.center,
+                                            child: Icon(
+                                              Icons.image_not_supported_rounded,
+                                              color: theme.colorScheme.onSurfaceVariant,
+                                              size: 40,
+                                            ),
+                                          ),
+                                        ),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                Colors.transparent,
+                                                Colors.black.withValues(alpha: 0.18),
+                                                Colors.black.withValues(alpha: 0.60),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          left: 16,
+                                          top: 16,
+                                          child: Container(
+                                            width: 46,
+                                            height: 46,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(alpha: 0.82),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Text(
+                                              '${module.module}',
+                                              style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          right: 14,
+                                          top: 14,
+                                          child: AnimatedOpacity(
+                                            opacity: done ? 1 : 0,
+                                            duration: const Duration(milliseconds: 200),
+                                            child: Icon(
+                                              Icons.check_circle_rounded,
+                                              color: theme.colorScheme.secondary,
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          left: 16,
+                                          right: 16,
+                                          bottom: 14,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Semaine ${module.week} · ${domain.short}',
+                                                style: theme.textTheme.labelMedium?.copyWith(
+                                                  color: Colors.white.withValues(alpha: 0.88),
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withValues(alpha: 0.16),
+                                                  borderRadius: BorderRadius.circular(999),
+                                                ),
+                                                child: Text(
+                                                  done ? 'Module terminé' : 'À travailler',
+                                                  style: theme.textTheme.labelSmall?.copyWith(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        width: 42,
-                                        height: 42,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
-                                        child: Text('${module.module}', style: theme.textTheme.titleMedium),
+                                      Text(
+                                        module.title,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleSmall?.copyWith(height: 1.25),
                                       ),
-                                      const Spacer(),
-                                      if (done) Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        module.summary,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                          height: 1.35,
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                  const Spacer(),
-                                  Text(
-                                    module.title,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleSmall?.copyWith(height: 1.25),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text('Semaine ${module.week} · ${domain.short}', style: theme.textTheme.bodySmall),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         );
