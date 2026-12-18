@@ -5,6 +5,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'daily_goal_service.dart';
+import '../modules/activity/activity_controller.dart';
+
 /// Weekly study reminders (one notification per selected weekday).
 class ReminderService {
   ReminderService._();
@@ -104,6 +107,17 @@ class ReminderService {
     } catch (e) {
       debugPrint('Evening reminder schedule failed: $e');
     }
+  }
+
+  Future<void> refreshEveningReminder({
+    required bool enabled,
+    required TimeOfDay time,
+    required DayStats? stats,
+    required int questionGoal,
+    required int minuteGoal,
+  }) {
+    final reached = stats != null && !DailyGoalService.needsReminder(stats, questionGoal: questionGoal, minuteGoal: minuteGoal);
+    return scheduleEveningConditionally(enabled: enabled, time: time, goalReached: reached);
   }
 
   Future<void> _schedule({
