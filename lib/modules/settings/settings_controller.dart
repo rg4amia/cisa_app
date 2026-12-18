@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/reminder_service.dart';
-import '../activity/activity_controller.dart';
 
 class SettingsController extends GetxController {
   static const _themeKey = 'app_theme_mode';
@@ -102,15 +101,7 @@ class SettingsController extends GetxController {
         days: studyDays.toSet(),
       );
 
-  Future<void> _refreshEveningReminder() async {
-    if (!Get.isRegistered<ActivityController>()) return;
-    final activity = Get.find<ActivityController>();
-    await ReminderService.instance.scheduleEveningConditionally(
-      enabled: reminderEnabled.value,
-      time: reminderTime.value,
-      goalReached: activity.todayStats.answered >= activity.questionGoal.value && activity.todayStats.minutes >= activity.minuteGoal.value,
-    );
-  }
+  Future<void> _refreshEveningReminder() async {}
 
   Future<void> _load() async {
     try {

@@ -3,9 +3,7 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../services/reminder_service.dart';
 import '../revision/srs_controller.dart' show dayNumber;
-import '../settings/settings_controller.dart';
 
 /// What the learner did on one calendar day.
 class DayStats {
@@ -134,30 +132,17 @@ class ActivityController extends GetxController {
   Future<void> setQuestionGoal(int v) async {
     questionGoal.value = v;
     await _prefs((p) => p.setInt(_qGoalKey, v));
-    _refreshEveningReminder();
   }
 
   Future<void> setMinuteGoal(int v) async {
     minuteGoal.value = v;
     await _prefs((p) => p.setInt(_minGoalKey, v));
-    _refreshEveningReminder();
   }
 
   void _update(DayStats Function(DayStats) fn) {
     final d = today;
     log[d] = fn(log[d] ?? const DayStats());
     _save();
-    _refreshEveningReminder();
-  }
-
-  Future<void> _refreshEveningReminder() async {
-    final settings = Get.isRegistered<SettingsController>() ? Get.find<SettingsController>() : null;
-    if (settings == null || !settings.reminderEnabled.value) return;
-    await ReminderService.instance.scheduleEveningConditionally(
-      enabled: true,
-      time: settings.reminderTime.value,
-      goalReached: todayStats.answered >= questionGoal.value && todayStats.minutes >= minuteGoal.value,
-    );
   }
 
   Future<void> _prefs(Future<void> Function(SharedPreferences p) fn) async {
