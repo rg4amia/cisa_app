@@ -68,23 +68,11 @@ class ReminderService {
         while (at.weekday != day || !at.isAfter(now)) {
           at = at.add(const Duration(days: 1));
         }
-        await _plugin.zonedSchedule(
+        await _schedule(
           id: day,
+          scheduledDate: at,
           title: 'C’est l’heure de réviser le CISA',
           body: 'Une courte session aujourd’hui garde ton rythme.',
-          scheduledDate: at,
-          notificationDetails: const NotificationDetails(
-            android: AndroidNotificationDetails(
-              'study_reminder',
-              'Rappels de révision',
-              channelDescription: 'Rappel pour tes sessions de préparation CISA',
-              importance: Importance.high,
-              priority: Priority.high,
-            ),
-            iOS: DarwinNotificationDetails(),
-            macOS: DarwinNotificationDetails(),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
       }
@@ -92,4 +80,59 @@ class ReminderService {
       debugPrint('Reminder schedule failed: $e');
     }
   }
+
+  /// Schedules an evening reminder only when today's goal is not reached yet.
+  Future<void> scheduleEveningConditionally({
+    required bool enabled,
+    required TimeOfDay time,
+    required bool goalReached,
+  }) async {
+    if (!supported) return;
+    try {
+      await _init();
+      await _plugin.cancel(id: _eveningReminderId);
+      if (!enabled || goalReached) return;
+      final now = tz.TZDateTime.now(tz.local);
+      var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, time.hour, time.minute);
+      if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+      await _schedule(
+        id: _eveningReminderId,
+        scheduledDate: at,
+        title: 'Ton objectif du jour n’est pas encore atteint',
+        body: 'Une courte session ce soir permet de garder le rythme.',
+      );
+    } catch (e) {
+      debugPrint('Evening reminder schedule failed: $e');
+    }
+  }
+
+  Future<void> _schedule({
+    required int id,
+    required tz.TZDateTime scheduledDate,
+    required String title,
+    required String body,
+    DateTimeComponents? matchDateTimeComponents,
+  }) async {
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'study_reminder',
+          'Rappels de révision',
+          channelDescription: 'Rappel pour tes sessions de préparation CISA',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: matchDateTimeComponents,
+    );
+  }
+
+  static const int _eveningReminderId = 1000;
 }

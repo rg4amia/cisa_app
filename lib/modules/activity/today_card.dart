@@ -7,6 +7,7 @@ import '../progress/progress_controller.dart';
 import '../revision/srs_controller.dart';
 import 'activity_controller.dart';
 import 'focus_timer_page.dart';
+import 'history_page.dart';
 
 const _weekdayShort = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -73,6 +74,82 @@ class StreakCard extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+/// Weekly summary card reused on the home dashboard.
+class WeeklySummaryCard extends StatelessWidget {
+  const WeeklySummaryCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final a = Get.find<ActivityController>();
+
+    return Obx(() {
+      final activeDays = a.lastWeek.where((d) => a.statsOf(d).isActive).length;
+      final accuracy = a.weekAccuracy;
+      return AppSurfaceCard(
+        radius: 28,
+        padding: const EdgeInsets.all(18),
+        onTap: () => Get.to<void>(() => const HistoryPage(), transition: Transition.rightToLeftWithFade, duration: const Duration(milliseconds: 350)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.view_week_rounded, color: theme.colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Cette semaine', style: theme.textTheme.titleLarge),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _WeekStat(label: 'Questions', value: '${a.weekAnswered}'),
+                _WeekStat(label: 'Minutes', value: '${a.weekMinutes}'),
+                _WeekStat(label: 'Précision', value: accuracy == null ? '—' : '$accuracy%'),
+                _WeekStat(label: 'Jours actifs', value: '$activeDays / 7'),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _WeekStat extends StatelessWidget {
+  const _WeekStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 140,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(label, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
   }
 }
 

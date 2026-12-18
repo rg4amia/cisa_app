@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/reminder_service.dart';
+import '../activity/activity_controller.dart';
 
 class SettingsController extends GetxController {
   static const _themeKey = 'app_theme_mode';
@@ -84,6 +85,7 @@ class SettingsController extends GetxController {
     reminderEnabled.value = value;
     await _save((p) => p.setBool(_reminderOnKey, value));
     await _reschedule();
+    await _refreshEveningReminder();
     return true;
   }
 
@@ -91,6 +93,7 @@ class SettingsController extends GetxController {
     reminderTime.value = t;
     await _save((p) => p.setInt(_reminderTimeKey, t.hour * 60 + t.minute));
     await _reschedule();
+    await _refreshEveningReminder();
   }
 
   Future<void> _reschedule() => ReminderService.instance.schedule(
@@ -98,6 +101,16 @@ class SettingsController extends GetxController {
         time: reminderTime.value,
         days: studyDays.toSet(),
       );
+
+  Future<void> _refreshEveningReminder() async {
+    if (!Get.isRegistered<ActivityController>()) return;
+    final activity = Get.find<ActivityController>();
+    await ReminderService.instance.scheduleEveningConditionally(
+      enabled: reminderEnabled.value,
+      time: reminderTime.value,
+      goalReached: activity.todayStats.answered >= activity.questionGoal.value && activity.todayStats.minutes >= activity.minuteGoal.value,
+    );
+  }
 
   Future<void> _load() async {
     try {
@@ -117,6 +130,9 @@ class SettingsController extends GetxController {
     } finally {
       ready.value = true;
     }
-    if (reminderEnabled.value) await _reschedule();
+    if (reminderEnabled.value) {
+      await _reschedule();
+      await _refreshEveningReminder();
+    }
   }
 }

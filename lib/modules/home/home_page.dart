@@ -74,6 +74,8 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(height: 16),
         const FadeSlideIn(child: StreakCard()),
         const SizedBox(height: 12),
+        const FadeSlideIn(child: WeeklySummaryCard()),
+        const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 80),
           child: TodayChecklistCard(
