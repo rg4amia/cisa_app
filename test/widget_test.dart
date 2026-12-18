@@ -5,7 +5,7 @@ void main() {
   testWidgets('l app affiche le tableau de bord CISA', (tester) async {
     await tester.pumpWidget(const CisaApp());
 
-    expect(find.text('Bonjour 👋'), findsOneWidget);
+    expect(find.text('Aujourd’hui'), findsOneWidget);
     expect(find.text('Modules CISA'), findsNothing);
     expect(find.text('QCM d’entraînement'), findsNothing);
   });

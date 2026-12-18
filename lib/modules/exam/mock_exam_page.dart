@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
+import '../activity/activity_controller.dart';
 import '../quiz/quiz_controller.dart';
 import '../quiz/quiz_models.dart';
 import '../quiz/quiz_session_page.dart' show WhyWrongList;
@@ -83,6 +84,12 @@ class _MockExamPageState extends State<MockExamPage> {
     _timer?.cancel();
     final quiz = Get.find<QuizController>();
     quiz.record(MockExamPage.resultKey, _correct, _qs.length);
+    if (Get.isRegistered<ActivityController>()) {
+      final activity = Get.find<ActivityController>();
+      for (var i = 0; i < _qs.length; i++) {
+        if (_answers[i] != null) activity.logAnswer(correct: _answers[i] == _qs[i].answer);
+      }
+    }
     // Misses (and unanswered questions) join the spaced-repetition deck.
     if (Get.isRegistered<SrsController>()) {
       final srs = Get.find<SrsController>();

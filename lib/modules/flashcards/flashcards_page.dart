@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
+import '../activity/activity_controller.dart';
 import '../modules/cisa_modules.dart';
 import '../modules/module_annotations.dart';
 import '../progress/progress_controller.dart';
@@ -61,6 +62,7 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
     } else {
       _missed.add(card);
     }
+    if (Get.isRegistered<ActivityController>()) Get.find<ActivityController>().logAnswer(correct: knew);
     // Question cards feed spaced repetition like any other answered question.
     if (card.question != null && Get.isRegistered<SrsController>()) {
       Get.find<SrsController>().record(card.question!, correct: knew);

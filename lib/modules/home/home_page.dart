@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
+import '../activity/focus_timer_page.dart';
+import '../activity/today_card.dart';
 import '../modules/modules_page.dart';
 import '../plan/plan_controller.dart';
 import '../plan/study_plan_page.dart';
@@ -46,6 +48,14 @@ class HomePage extends GetView<HomeController> {
   }
 }
 
+String _greeting() {
+  final h = DateTime.now().hour;
+  if (h < 6) return 'Bonne nuit 🌙';
+  if (h < 12) return 'Bonjour ☀️';
+  if (h < 18) return 'Bon après-midi 👋';
+  return 'Bonsoir 🌆';
+}
+
 class _DashboardView extends StatelessWidget {
   const _DashboardView();
 
@@ -57,11 +67,22 @@ class _DashboardView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
       children: [
-        const AppPageHeader(
-          title: 'Bonjour 👋',
-          subtitle: 'Que veux-tu réviser aujourd’hui ?',
+        AppPageHeader(
+          title: _greeting(),
+          subtitle: 'Un petit pas chaque jour, c’est ça qui fait réussir.',
         ),
         const SizedBox(height: 16),
+        const FadeSlideIn(child: StreakCard()),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 80),
+          child: TodayChecklistCard(
+            onQuiz: () => controller.changeTab(2),
+            onRevision: () => controller.changeTab(3),
+            onModule: controller.openModuleNumber,
+          ),
+        ),
+        const SizedBox(height: 12),
         Obx(() {
           final progress = Get.find<ProgressController>();
           final next = progress.nextModule;
@@ -122,21 +143,22 @@ class _DashboardView extends StatelessWidget {
           children: [
             Expanded(
               child: AppTile(
-                onTap: () => controller.changeTab(2),
-                title: 'Examen blanc',
-                subtitle: '150 questions · 4 h',
-                icon: Icons.timer_rounded,
-                color: AppTints.green,
+                onTap: FocusTimerPage.open,
+                title: 'Concentration',
+                subtitle: 'Minuteur 25 min',
+                icon: Icons.timer_outlined,
+                color: AppTints.blue,
                 height: 140,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: AppTile(
-                onTap: () => controller.changeTab(3),
-                title: 'Révision',
-                subtitle: 'Fiches synthèse',
-                icon: Icons.auto_stories_rounded,
+                onTap: () => controller.changeTab(2),
+                title: 'Examen blanc',
+                subtitle: '150 questions · 4 h',
+                icon: Icons.timer_rounded,
+                color: AppTints.green,
                 height: 140,
               ),
             ),

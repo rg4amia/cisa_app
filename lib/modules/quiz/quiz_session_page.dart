@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
+import '../activity/activity_controller.dart';
 import '../revision/srs_controller.dart';
 import 'quiz_controller.dart';
 import 'quiz_models.dart';
@@ -75,6 +76,9 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
     // Feed the spaced-repetition deck: misses enter it, correct reviews advance it.
     if (Get.isRegistered<SrsController>()) {
       Get.find<SrsController>().record(_q, correct: _selected == _q.answer);
+    }
+    if (Get.isRegistered<ActivityController>()) {
+      Get.find<ActivityController>().logAnswer(correct: _selected == _q.answer);
     }
     setState(() {
       _validated = true;

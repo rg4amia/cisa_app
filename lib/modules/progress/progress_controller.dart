@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../activity/activity_controller.dart';
+
 /// Tracks which course modules the learner has completed (persisted locally).
 class ProgressController extends GetxController {
   static const _key = 'completed_modules';
@@ -29,7 +31,10 @@ class ProgressController extends GetxController {
   }
 
   Future<void> toggle(int module) async {
-    if (!completed.remove(module)) completed.add(module);
+    if (!completed.remove(module)) {
+      completed.add(module);
+      if (Get.isRegistered<ActivityController>()) Get.find<ActivityController>().logModuleDone();
+    }
     await _save();
   }
 

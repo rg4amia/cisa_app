@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// Pastel tile colors taken from the reference design.
@@ -486,14 +488,17 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
     if (widget.delay == Duration.zero) {
       _controller.forward();
     } else {
-      Future<void>.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted) _controller.forward();
       });
     }
   }
 
+  Timer? _delayTimer;
+
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
