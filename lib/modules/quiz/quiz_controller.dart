@@ -30,17 +30,13 @@ class QuizController extends GetxController {
     for (var m = 1; m <= 14; m++) {
       try {
         final raw = await rootBundle.loadString('assets/qcm/module_$m.json');
-        _bank[m] = (jsonDecode(raw) as List)
-            .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
-            .toList();
+        _bank[m] = _parse(raw, m, 'q');
       } catch (e) {
         debugPrint('QCM module $m: $e');
       }
       try {
         final rawEval = await rootBundle.loadString('assets/eval/module_$m.json');
-        _eval[m] = (jsonDecode(rawEval) as List)
-            .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
-            .toList();
+        _eval[m] = _parse(rawEval, m, 'e');
       } catch (e) {
         debugPrint('Eval module $m: $e');
       }
@@ -62,6 +58,29 @@ class QuizController extends GetxController {
         });
       }
     } catch (_) {}
+  }
+
+  static List<QuizQuestion> _parse(String raw, int module, String prefix) {
+    final list = jsonDecode(raw) as List;
+    return [
+      for (var i = 0; i < list.length; i++)
+        QuizQuestion.fromJson(module, list[i] as Map<String, dynamic>, id: '$prefix$module-$i'),
+    ];
+  }
+
+  /// Every question of both banks (QCM + end-of-module evaluation, part A).
+  List<QuizQuestion> get allQuestions => [
+        for (var m = 1; m <= 14; m++) ...?_bank[m],
+        for (var m = 1; m <= 14; m++) ...?_eval[m],
+      ];
+
+  /// Looks a question up by its stable id (null if the banks changed since).
+  QuizQuestion? byId(String id) {
+    final m = RegExp(r'^([qe])(\d+)-(\d+)$').firstMatch(id);
+    if (m == null) return null;
+    final list = (m.group(1) == 'q' ? _bank : _eval)[int.parse(m.group(2)!)];
+    final i = int.parse(m.group(3)!);
+    return list != null && i < list.length ? list[i] : null;
   }
 
   List<QuizQuestion> questionsFor(int module) => List.of(_bank[module] ?? const []);

@@ -4,13 +4,33 @@ import 'package:get/get.dart';
 import '../../widgets/app_components.dart';
 import '../modules/cisa_domains.dart';
 import '../modules/cisa_modules.dart';
+import '../exam/mock_exam_page.dart';
 import 'open_eval_page.dart';
 import 'quiz_controller.dart';
 import 'quiz_models.dart';
 import 'quiz_session_page.dart';
+import 'weak_points_card.dart';
 
 class QuizPage extends StatelessWidget {
   const QuizPage({super.key});
+
+  Future<void> _startExam(BuildContext context) async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Lancer l’examen blanc ?'),
+        content: const Text(
+          '150 questions, 4 heures. La correction n’apparaît qu’à la fin et le chronomètre ne s’arrête pas. '
+          'Prévois une plage sans interruption.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Plus tard')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Commencer')),
+        ],
+      ),
+    );
+    if (go ?? false) MockExamPage.open();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +40,7 @@ class QuizPage extends StatelessWidget {
     return Obx(() {
       if (!quiz.ready.value) return const Center(child: CircularProgressIndicator());
       final mock = quiz.results[QuizController.mockKey];
+      final exam = quiz.results[MockExamPage.resultKey];
 
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
@@ -34,32 +55,31 @@ class QuizPage extends StatelessWidget {
               color: AppTints.blue,
               radius: 28,
               padding: const EdgeInsets.all(20),
-              onTap: () => QuizSessionPage.open(
-                title: 'Examen blanc',
-                questions: quiz.mixed(count: 20),
-                resultKey: QuizController.mockKey,
-              ),
+              onTap: () => _startExam(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text('Examen blanc', style: theme.textTheme.titleLarge)),
+                      Expanded(child: Text('Examen blanc complet', style: theme.textTheme.titleLarge)),
                       Icon(Icons.timer_rounded, size: 32, color: theme.colorScheme.primary),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('20 questions mélangées, tous domaines', style: theme.textTheme.bodyMedium),
+                  Text(
+                    '150 questions en 4 h, réparties selon le poids des 4 domaines du cours. Score estimé sur 200-800.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 14),
                   Row(
                     children: [
                       _Chip(
-                        mock == null ? 'Pas encore tenté' : 'Meilleur : ${mock.best} %',
+                        exam == null ? 'Pas encore tenté' : 'Meilleur : ${exam.best} %',
                         icon: Icons.emoji_events_outlined,
                       ),
-                      if (mock != null) ...[
+                      if (exam != null) ...[
                         const SizedBox(width: 8),
-                        _Chip('${mock.attempts} essai${mock.attempts > 1 ? 's' : ''}'),
+                        _Chip('${exam.attempts} essai${exam.attempts > 1 ? 's' : ''}'),
                       ],
                     ],
                   ),
@@ -67,6 +87,40 @@ class QuizPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 60),
+            child: AppSurfaceCard(
+              color: AppTints.green,
+              radius: 24,
+              padding: const EdgeInsets.all(16),
+              onTap: () => QuizSessionPage.open(
+                title: 'Mini-examen',
+                questions: quiz.mixed(count: 20),
+                resultKey: QuizController.mockKey,
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.bolt_rounded, color: theme.colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Mini-examen', style: theme.textTheme.titleMedium),
+                        Text(
+                          mock == null ? '20 questions, correction immédiate' : '20 questions · meilleur ${mock.best} %',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const FadeSlideIn(delay: Duration(milliseconds: 100), child: WeakPointsCard()),
           const SizedBox(height: 24),
           const AppSectionTitle(title: 'PAR DOMAINE'),
           const SizedBox(height: 12),

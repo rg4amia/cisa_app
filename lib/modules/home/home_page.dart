@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
 import '../modules/modules_page.dart';
+import '../plan/plan_controller.dart';
+import '../plan/study_plan_page.dart';
 import '../quiz/quiz_page.dart';
 import '../revision/revision_page.dart';
 import '../settings/settings_page.dart';
@@ -86,13 +88,43 @@ class _DashboardView extends StatelessWidget {
           );
         }),
         const SizedBox(height: 12),
+        Obx(() {
+          final plan = Get.find<PlanController>();
+          final left = plan.daysLeft;
+          return AppSurfaceCard(
+            color: AppTints.mint,
+            radius: 24,
+            padding: const EdgeInsets.all(16),
+            onTap: StudyPlanPage.open,
+            child: Row(
+              children: [
+                Icon(Icons.event_available_rounded, color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    left == null
+                        ? 'Plan d’examen : choisis ta date'
+                        : left > 0
+                            ? 'Examen dans $left jour${left > 1 ? 's' : ''} · voir le plan'
+                            : left == 0
+                                ? 'Examen aujourd’hui'
+                                : 'Choisir une nouvelle date d’examen',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          );
+        }),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: AppTile(
                 onTap: () => controller.changeTab(2),
                 title: 'Examen blanc',
-                subtitle: '20 questions mélangées',
+                subtitle: '150 questions · 4 h',
                 icon: Icons.timer_rounded,
                 color: AppTints.green,
                 height: 140,

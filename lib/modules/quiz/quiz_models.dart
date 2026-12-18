@@ -5,9 +5,12 @@ class QuizQuestion {
     required this.options,
     required this.answer,
     required this.explanation,
+    this.id = '',
   });
 
-  factory QuizQuestion.fromJson(int module, Map<String, dynamic> j) => QuizQuestion(
+  /// [id] must stay stable between releases: the spaced-repetition deck keys on it.
+  factory QuizQuestion.fromJson(int module, Map<String, dynamic> j, {String id = ''}) => QuizQuestion(
+        id: id,
         module: module,
         text: j['q'] as String,
         options: (j['o'] as List).cast<String>(),
@@ -15,6 +18,8 @@ class QuizQuestion {
         explanation: (j['e'] as String?) ?? '',
       );
 
+  /// Stable identifier such as `q3-7` (QCM bank) or `e3-2` (evaluation bank); empty when unknown.
+  final String id;
   final int module;
   final String text;
   final List<String> options;
