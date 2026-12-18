@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../widgets/app_components.dart';
 import '../modules/cisa_modules.dart';
 import '../modules/module_annotations.dart';
+import '../progress/progress_controller.dart';
 import '../quiz/quiz_controller.dart';
 import '../revision/srs_controller.dart';
 import 'flashcard.dart';
@@ -125,7 +126,7 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
             runSpacing: 8,
             children: [
               ChoiceChip(label: const Text('Tous'), selected: _module == null, onSelected: (_) => setState(() => _module = null)),
-              for (var m = 1; m <= 14; m++)
+              for (var m = 1; m <= ProgressController.totalModules; m++)
                 ChoiceChip(label: Text('$m'), selected: _module == m, onSelected: (_) => setState(() => _module = m)),
             ],
           ),

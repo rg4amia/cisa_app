@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../modules/cisa_domains.dart';
+import '../progress/progress_controller.dart';
 import 'quiz_models.dart';
 
 /// Loads the QCM bank (extracted from docs-rag) and stores scores locally.
@@ -27,7 +28,7 @@ class QuizController extends GetxController {
   }
 
   Future<void> _init() async {
-    for (var m = 1; m <= 14; m++) {
+    for (var m = 1; m <= ProgressController.totalModules; m++) {
       try {
         final raw = await rootBundle.loadString('assets/qcm/module_$m.json');
         _bank[m] = _parse(raw, m, 'q');
@@ -69,10 +70,14 @@ class QuizController extends GetxController {
   }
 
   /// Every question of both banks (QCM + end-of-module evaluation, part A).
-  List<QuizQuestion> get allQuestions => [
-        for (var m = 1; m <= 14; m++) ...?_bank[m],
-        for (var m = 1; m <= 14; m++) ...?_eval[m],
-      ];
+  /// Modules 18 to 24 reuse some QCM questions in their evaluation: duplicates are dropped.
+  List<QuizQuestion> get allQuestions {
+    final seen = <String>{};
+    return [
+      for (var m = 1; m <= ProgressController.totalModules; m++) ...?_bank[m],
+      for (var m = 1; m <= ProgressController.totalModules; m++) ...?_eval[m],
+    ].where((q) => seen.add('${q.module}|${q.text}')).toList();
+  }
 
   /// Looks a question up by its stable id (null if the banks changed since).
   QuizQuestion? byId(String id) {
