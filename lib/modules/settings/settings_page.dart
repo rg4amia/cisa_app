@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../widgets/app_components.dart';
 import 'settings_controller.dart';
+
+const _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -13,8 +16,12 @@ class SettingsPage extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Obx(() {
-      final days = settings.studyDaysPerWeek.value;
+      final days = settings.studyDaysPerWeek;
       final rhythm = days == 7 ? 'Tous les jours' : '$days jours par semaine';
+      final reminder = settings.reminderEnabled.value
+          ? 'Tous les ${settings.reminderTime.value.format(context)}'
+          : 'Désactivé';
+      final scale = settings.textScale.value;
 
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
@@ -43,13 +50,79 @@ class SettingsPage extends StatelessWidget {
                 child: AppTile(
                   title: 'Rythme',
                   subtitle: rhythm,
-                  icon: Icons.notifications_active_outlined,
+                  icon: Icons.calendar_month_rounded,
                   color: AppTints.green,
                   height: 150,
                   onTap: () => _chooseStudyRhythm(context, settings),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: AppTile(
+                  title: 'Rappel',
+                  subtitle: reminder,
+                  icon: Icons.notifications_active_outlined,
+                  color: AppTints.mint,
+                  height: 150,
+                  onTap: () => _chooseReminder(context, settings),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppTile(
+                  title: 'Police',
+                  subtitle: settings.fontFamily.value,
+                  icon: Icons.font_download_outlined,
+                  color: AppTints.blue,
+                  height: 150,
+                  onTap: () => _chooseFont(context, settings),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const AppSectionTitle(title: 'LECTURE'),
+          const SizedBox(height: 12),
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.format_size_rounded, color: theme.colorScheme.primary),
+                    const SizedBox(width: 14),
+                    Expanded(child: Text('Taille du texte', style: theme.textTheme.titleMedium)),
+                    Text('${(scale * 100).round()} %', style: theme.textTheme.labelLarge),
+                  ],
+                ),
+                Slider(
+                  value: scale,
+                  min: 0.8,
+                  max: 1.5,
+                  divisions: 14,
+                  label: '${(scale * 100).round()} %',
+                  onChanged: (v) => settings.textScale.value = v,
+                  onChangeEnd: settings.setTextScale,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Aperçu : la sécurité des systèmes d’information repose sur la confidentialité, l’intégrité et la disponibilité.',
+                  style: theme.textTheme.bodyLarge,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => settings.setTextScale(1.0),
+                    child: const Text('Réinitialiser'),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           AppSurfaceCard(
@@ -62,10 +135,7 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Objectif de préparation',
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      Text('Objectif de préparation', style: theme.textTheme.titleMedium),
                       const SizedBox(height: 3),
                       Text(
                         'Une session courte et régulière aide à retenir les notions CISA.',
@@ -86,11 +156,7 @@ class SettingsPage extends StatelessWidget {
               children: [
                 Icon(Icons.offline_pin_rounded),
                 SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Tes modules et QCM restent disponibles hors ligne.',
-                  ),
-                ),
+                Expanded(child: Text('Tes modules et QCM restent disponibles hors ligne.')),
               ],
             ),
           ),
@@ -99,94 +165,128 @@ class SettingsPage extends StatelessWidget {
     });
   }
 
-  void _chooseTheme(BuildContext context, SettingsController settings) {
+  void _sheet(BuildContext context, List<Widget> Function(BuildContext) children) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Apparence', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              for (final entry in const [
-                (
-                  ThemeMode.system,
-                  'Automatique',
-                  Icons.settings_suggest_outlined,
-                ),
-                (ThemeMode.light, 'Clair', Icons.light_mode_outlined),
-                (ThemeMode.dark, 'Sombre', Icons.dark_mode_outlined),
-              ])
-                Obx(() {
-                  final selected = settings.themeMode.value == entry.$1;
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(entry.$3),
-                    title: Text(entry.$2),
-                    trailing: selected
-                        ? const Icon(Icons.check_circle_rounded)
-                        : null,
-                    selected: selected,
-                    onTap: () {
-                      settings.setThemeMode(entry.$1);
-                      Navigator.pop(context);
-                    },
-                  );
-                }),
-            ],
+            children: children(context),
           ),
         ),
       ),
     );
   }
 
+  void _chooseTheme(BuildContext context, SettingsController settings) {
+    _sheet(context, (context) => [
+          Text('Apparence', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          for (final entry in const [
+            (ThemeMode.system, 'Automatique', Icons.settings_suggest_outlined),
+            (ThemeMode.light, 'Clair', Icons.light_mode_outlined),
+            (ThemeMode.dark, 'Sombre', Icons.dark_mode_outlined),
+          ])
+            Obx(() {
+              final selected = settings.themeMode.value == entry.$1;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(entry.$3),
+                title: Text(entry.$2),
+                trailing: selected ? const Icon(Icons.check_circle_rounded) : null,
+                selected: selected,
+                onTap: () {
+                  settings.setThemeMode(entry.$1);
+                  Navigator.pop(context);
+                },
+              );
+            }),
+        ]);
+  }
+
+  void _chooseFont(BuildContext context, SettingsController settings) {
+    _sheet(context, (context) => [
+          Text('Police', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          for (final e in SettingsController.fonts.entries)
+            Obx(() {
+              final selected = settings.fontFamily.value == e.value;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(e.key, style: GoogleFonts.getFont(e.value, fontSize: 18)),
+                subtitle: Text('Préparer le CISA, un domaine à la fois',
+                    style: GoogleFonts.getFont(e.value)),
+                trailing: selected ? const Icon(Icons.check_circle_rounded) : null,
+                selected: selected,
+                onTap: () {
+                  settings.setFont(e.value);
+                  Navigator.pop(context);
+                },
+              );
+            }),
+        ]);
+  }
+
   void _chooseStudyRhythm(BuildContext context, SettingsController settings) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Rythme de révision',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Choisis un objectif hebdomadaire. Il sert de repère dans tes réglages.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 10),
-              for (final days in const [3, 5, 7])
-                Obx(() {
-                  final selected = settings.studyDaysPerWeek.value == days;
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      days == 7 ? 'Tous les jours' : '$days jours par semaine',
+    _sheet(context, (context) => [
+          Text('Rythme de révision', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text('Choisis les jours où tu veux réviser.', style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 14),
+          Obx(() => Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var d = 1; d <= 7; d++)
+                    FilterChip(
+                      label: Text(_dayLabels[d - 1]),
+                      selected: settings.studyDays.contains(d),
+                      onSelected: (_) => settings.toggleDay(d),
                     ),
-                    trailing: selected
-                        ? const Icon(Icons.check_circle_rounded)
-                        : null,
-                    selected: selected,
-                    onTap: () {
-                      settings.setStudyDaysPerWeek(days);
-                      Navigator.pop(context);
-                    },
-                  );
-                }),
-            ],
-          ),
-        ),
-      ),
-    );
+                ],
+              )),
+        ]);
+  }
+
+  void _chooseReminder(BuildContext context, SettingsController settings) {
+    _sheet(context, (context) => [
+          Text('Rappel de révision', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text('Une notification aux jours choisis dans « Rythme ».',
+              style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Obx(() => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Activer le rappel'),
+                value: settings.reminderEnabled.value,
+                onChanged: (v) async {
+                  final ok = await settings.setReminderEnabled(v);
+                  if (!ok && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Autorise les notifications dans les réglages du système.')),
+                    );
+                  }
+                },
+              )),
+          Obx(() => ListTile(
+                contentPadding: EdgeInsets.zero,
+                enabled: settings.reminderEnabled.value,
+                leading: const Icon(Icons.access_time_rounded),
+                title: const Text('Heure du rappel'),
+                trailing: Text(settings.reminderTime.value.format(context),
+                    style: Theme.of(context).textTheme.titleMedium),
+                onTap: !settings.reminderEnabled.value
+                    ? null
+                    : () async {
+                        final t = await showTimePicker(context: context, initialTime: settings.reminderTime.value);
+                        if (t != null) settings.setReminderTime(t);
+                      },
+              )),
+        ]);
   }
 }

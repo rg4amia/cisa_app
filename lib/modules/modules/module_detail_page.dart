@@ -83,7 +83,7 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: ListView(
-                        controller: _scrollController,
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
                 children: [
                   Row(
@@ -186,6 +186,24 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+      floatingActionButton: AnimatedSlide(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        offset: _showScrollToTop ? Offset.zero : const Offset(0, 0.5),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: _showScrollToTop ? 1 : 0,
+          child: IgnorePointer(
+            ignoring: !_showScrollToTop,
+            child: FloatingActionButton.small(
+              heroTag: 'module-scroll-to-top',
+              tooltip: 'Revenir en haut du cours',
+              onPressed: _scrollToTop,
+              child: const Icon(Icons.arrow_upward_rounded),
             ),
           ),
         ),
@@ -425,9 +443,11 @@ class _QuizButton extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => OpenEvalPage.startFull(module),
             icon: const Icon(Icons.assignment_turned_in_outlined),
-            label: Text(f == null
-                ? 'Évaluation de fin de module (/100)'
-                : 'Refaire l’évaluation · meilleur ${f.best}/100'),
+            label: Text(
+              f == null
+                  ? 'Évaluation de fin de module (/100)'
+                  : 'Refaire l’évaluation · meilleur ${f.best}/100',
+            ),
           ),
         ],
       );

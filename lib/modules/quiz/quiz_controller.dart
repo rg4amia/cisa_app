@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,23 +27,32 @@ class QuizController extends GetxController {
   }
 
   Future<void> _init() async {
-    try {
-      for (var m = 1; m <= 14; m++) {
+    for (var m = 1; m <= 14; m++) {
+      try {
         final raw = await rootBundle.loadString('assets/qcm/module_$m.json');
         _bank[m] = (jsonDecode(raw) as List)
             .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
             .toList();
+      } catch (e) {
+        debugPrint('QCM module $m: $e');
+      }
+      try {
         final rawEval = await rootBundle.loadString('assets/eval/module_$m.json');
         _eval[m] = (jsonDecode(rawEval) as List)
             .map((e) => QuizQuestion.fromJson(m, e as Map<String, dynamic>))
             .toList();
+      } catch (e) {
+        debugPrint('Eval module $m: $e');
+      }
+      try {
         final rawOpen = await rootBundle.loadString('assets/eval_open/module_$m.json');
         _open[m] = OpenEval.fromJson(jsonDecode(rawOpen) as Map<String, dynamic>);
+      } catch (e) {
+        debugPrint('Eval ouverte module $m: $e');
       }
-      ready.value = true;
-    } catch (_) {
-      // Bank unavailable: pages show an empty state.
     }
+    // Always leave the loading state, even if some banks failed to load.
+    ready.value = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_prefsKey);
