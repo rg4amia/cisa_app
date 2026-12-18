@@ -77,6 +77,14 @@ class ModuleAnnotationController extends GetxController {
     await _save();
   }
 
+  Future<void> replaceAll(List<LearnerAnnotation> items) async {
+    await _loaded;
+    annotations
+      ..clear()
+      ..addAll(items);
+    await _save();
+  }
+
   Future<void> _upsert({
     required int module,
     required String anchor,
@@ -92,7 +100,7 @@ class ModuleAnnotationController extends GetxController {
     if (index < 0) {
       annotations.add(
         LearnerAnnotation(
-          id: '${DateTime.now().microsecondsSinceEpoch}',
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
           module: module,
           anchor: anchor,
           quote: quote,
@@ -101,16 +109,14 @@ class ModuleAnnotationController extends GetxController {
         ),
       );
     } else {
-      final old = annotations[index];
+      final current = annotations[index];
       annotations[index] = LearnerAnnotation(
-        id: old.id,
-        module: module,
-        anchor: anchor,
-        quote: quote,
-        tags: tag == null || old.tags.contains(tag)
-            ? old.tags
-            : [...old.tags, tag],
-        note: note ?? old.note,
+        id: current.id,
+        module: current.module,
+        anchor: current.anchor,
+        quote: current.quote,
+        tags: tag == null ? current.tags : {...current.tags, tag}.toList(),
+        note: note ?? current.note,
       );
     }
     await _save();

@@ -24,8 +24,9 @@ class ModuleContentView extends StatefulWidget {
   State<ModuleContentView> createState() => _ModuleContentViewState();
 }
 
-class _Sec {
-  _Sec(this.title);
+/// One course section (an h2 of the docs-rag JSON) with its blocks.
+class CourseStep {
+  CourseStep(this.title);
   final String title;
   final List<Map<String, dynamic>> blocks = [];
 }
@@ -39,30 +40,53 @@ class _Group {
 String _plain(List<dynamic> segs) =>
     segs.map((s) => (s as List)[0] as String).join();
 
-class _ModuleContentViewState extends State<ModuleContentView> {
-  late final Future<List<_Sec>> _future = rootBundle
-      .loadString('assets/modules/module_${widget.module}.json')
-      .then((raw) => _parse(jsonDecode(raw) as List<dynamic>));
+/// Loads and splits the course of [module] into sections.
+Future<List<CourseStep>> loadCourseSteps(int module) => rootBundle
+    .loadString('assets/modules/module_$module.json')
+    .then((raw) => _parseCourse(jsonDecode(raw) as List<dynamic>));
 
-  List<_Sec> _parse(List<dynamic> blocks) {
-    final out = <_Sec>[];
-    for (final raw in blocks) {
-      final b = raw as Map<String, dynamic>;
-      if (b['t'] == 'h2') {
-        out.add(
-          _Sec(_plain(b['s'] as List).replaceFirst(RegExp(r'^\d+\.\s*'), '')),
-        );
-      } else {
-        if (out.isEmpty) out.add(_Sec(''));
-        out.last.blocks.add(b);
-      }
+List<CourseStep> _parseCourse(List<dynamic> blocks) {
+  final out = <CourseStep>[];
+  for (final raw in blocks) {
+    final b = raw as Map<String, dynamic>;
+    if (b['t'] == 'h2') {
+      out.add(
+        CourseStep(
+          _plain(b['s'] as List).replaceFirst(RegExp(r'^\d+\.\s*'), ''),
+        ),
+      );
+    } else {
+      if (out.isEmpty) out.add(CourseStep(''));
+      out.last.blocks.add(b);
     }
-    return out;
   }
+  return out;
+}
+
+/// Renders the blocks of one [CourseStep] (no card, meant for a stepper page).
+class CourseStepBody extends StatelessWidget {
+  const CourseStepBody({
+    super.key,
+    required this.step,
+    required this.module,
+    required this.index,
+  });
+
+  final CourseStep step;
+  final int module;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) =>
+      _SectionBody(blocks: step.blocks, module: module, sectionIndex: index);
+}
+
+class _ModuleContentViewState extends State<ModuleContentView> {
+  late final Future<List<CourseStep>> _future = loadCourseSteps(widget.module);
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<_Sec>>(
+    return FutureBuilder<List<CourseStep>>(
       future: _future,
       builder: (context, snap) {
         if (snap.hasError) return const Text('Contenu du cours indisponible.');
@@ -82,7 +106,9 @@ class _ModuleContentViewState extends State<ModuleContentView> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Obx(() {
-                    final completed = Get.find<ProgressController>().isDone(widget.module);
+                    final completed = Get.find<ProgressController>().isDone(
+                      widget.module,
+                    );
                     return CourseSection(
                       number: i + 1,
                       title: secs[i].title,
@@ -159,7 +185,9 @@ class _CourseSectionState extends State<CourseSection> {
         : widget.accent.withValues(alpha: _open ? 0.32 : 0.18);
     final lineColor = isDone
         ? const Color(0xFF3CB371).withValues(alpha: _open ? 0.38 : 0.22)
-        : theme.colorScheme.outlineVariant.withValues(alpha: _open ? 0.2 : 0.42);
+        : theme.colorScheme.outlineVariant.withValues(
+            alpha: _open ? 0.2 : 0.42,
+          );
     return Padding(
       padding: const EdgeInsets.only(left: 12),
       child: Stack(
@@ -170,10 +198,7 @@ class _CourseSectionState extends State<CourseSection> {
               left: 35,
               top: 0,
               bottom: 0,
-              child: Container(
-                width: 2,
-                color: lineColor,
-              ),
+              child: Container(width: 2, color: lineColor),
             ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 250),
@@ -195,7 +220,10 @@ class _CourseSectionState extends State<CourseSection> {
                   borderRadius: BorderRadius.circular(24),
                   onTap: _toggle,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -206,7 +234,9 @@ class _CourseSectionState extends State<CourseSection> {
                             color: indicatorColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isDone ? const Color(0xFF3CB371) : widget.accent,
+                              color: isDone
+                                  ? const Color(0xFF3CB371)
+                                  : widget.accent,
                               width: 1.5,
                             ),
                           ),
@@ -219,10 +249,14 @@ class _CourseSectionState extends State<CourseSection> {
                                       : theme.colorScheme.primary,
                                 )
                               : Text(
-                                  widget.number == null ? '•' : '${widget.number}',
+                                  widget.number == null
+                                      ? '•'
+                                      : '${widget.number}',
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: isDone ? const Color(0xFF2D8C57) : null,
+                                    color: isDone
+                                        ? const Color(0xFF2D8C57)
+                                        : null,
                                   ),
                                 ),
                         ),

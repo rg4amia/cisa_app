@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../widgets/app_components.dart';
+import '../sync/sync_page.dart';
 import 'settings_controller.dart';
 
 const _dayLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -148,6 +149,31 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          const AppSectionTitle(title: 'SYNCHRO'),
+          const SizedBox(height: 12),
+          AppSurfaceCard(
+            color: AppTints.blue,
+            padding: const EdgeInsets.all(18),
+            onTap: SyncPage.open,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.sync_rounded, color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Google Sheets', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      const Text('Connexion Apps Script pour sauvegarder progression, tags et réglages UI/UX.'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           AppSurfaceCard(
             color: AppTints.mint,
             padding: const EdgeInsets.all(18),
@@ -280,12 +306,15 @@ class SettingsPage extends StatelessWidget {
                 title: const Text('Heure du rappel'),
                 trailing: Text(settings.reminderTime.value.format(context),
                     style: Theme.of(context).textTheme.titleMedium),
-                onTap: !settings.reminderEnabled.value
-                    ? null
-                    : () async {
-                        final t = await showTimePicker(context: context, initialTime: settings.reminderTime.value);
-                        if (t != null) settings.setReminderTime(t);
-                      },
+                onTap: settings.reminderEnabled.value
+                    ? () async {
+                        final t = await showTimePicker(
+                          context: context,
+                          initialTime: settings.reminderTime.value,
+                        );
+                        if (t != null) await settings.setReminderTime(t);
+                      }
+                    : null,
               )),
         ]);
   }

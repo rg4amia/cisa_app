@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -100,10 +101,11 @@ class _ModuleShortcutsState extends State<ModuleShortcuts> {
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        Image.network(
-                                          imageFor(module),
+                                        CachedNetworkImage(
+ imageUrl: imageFor(module),
+ placeholder: (context, url) => ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest),
                                           fit: BoxFit.cover,
-                                          errorBuilder: (context, error, stackTrace) => Container(
+                                          errorWidget: (context, error, stackTrace) => Container(
                                             color: theme.colorScheme.surfaceContainerHighest,
                                             alignment: Alignment.center,
                                             child: Icon(

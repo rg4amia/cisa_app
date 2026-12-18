@@ -18,7 +18,8 @@ class CisaModuleContent {
   final String? imageUrl;
 }
 
-const _fallbackModuleImage = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80';
+const _fallbackModuleImage =
+    'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80';
 
 const _moduleImages = <int, String>{
   1: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80',
@@ -47,13 +48,15 @@ const _moduleImages = <int, String>{
   24: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
 };
 
-String moduleImageUrl(CisaModuleContent module) => module.imageUrl ?? _moduleImages[module.module] ?? _fallbackModuleImage;
+String moduleImageUrl(CisaModuleContent module) =>
+    module.imageUrl ?? _moduleImages[module.module] ?? _fallbackModuleImage;
 
 const cisaModules = <CisaModuleContent>[
   CisaModuleContent(
     week: 1,
     module: 1,
-    title: 'Certification CISA, rôle de l’auditeur SI, déontologie ISACA et ITAF',
+    title:
+        'Certification CISA, rôle de l’auditeur SI, déontologie ISACA et ITAF',
     goals: [
       'Décrire la structure de l’examen CISA, ses 5 domaines et ses pondérations.',
       'Distinguer audit interne, audit externe, contrôle interne et conformité.',
@@ -65,7 +68,8 @@ const cisaModules = <CisaModuleContent>[
       'Le seuil pédagogique interne du parcours est 70/100, distinct du seuil ISACA.',
       'Les principes ISACA et l’indépendance de l’auditeur sont au cœur du module.',
     ],
-    summary: 'Le module pose les bases : rôle de l’auditeur, éthique, normes et structure de l’examen. C’est le socle méthodologique de toute la préparation.',
+    summary:
+        'Le module pose les bases : rôle de l’auditeur, éthique, normes et structure de l’examen. C’est le socle méthodologique de toute la préparation.',
   ),
   CisaModuleContent(
     week: 2,
@@ -82,7 +86,8 @@ const cisaModules = <CisaModuleContent>[
       'Le plan d’audit doit rester compatible avec les ressources disponibles.',
       'Les lois et règlements influencent la planification et le périmètre.',
     ],
-    summary: 'Ce module apprend à prioriser correctement les missions d’audit et à formuler une mission claire, justifiée par le risque.',
+    summary:
+        'Ce module apprend à prioriser correctement les missions d’audit et à formuler une mission claire, justifiée par le risque.',
   ),
   CisaModuleContent(
     week: 3,
@@ -99,7 +104,8 @@ const cisaModules = <CisaModuleContent>[
       'L’auditeur juge autant la conception que le fonctionnement réel.',
       'Les ITGC structurent la fiabilité des applications et des environnements.',
     ],
-    summary: 'Le module relie risque, contrôle et référentiels pour apprendre à juger la solidité d’un dispositif de contrôle interne.',
+    summary:
+        'Le module relie risque, contrôle et référentiels pour apprendre à juger la solidité d’un dispositif de contrôle interne.',
   ),
   CisaModuleContent(
     week: 4,
@@ -116,8 +122,10 @@ const cisaModules = <CisaModuleContent>[
       'Les paramètres d’échantillonnage influencent directement la taille du test.',
       'Les CAAT servent à analyser des populations complètes et à confirmer les exceptions.',
     ],
-    summary: 'Ce module apprend à fonder une conclusion d’audit sur des preuves fiables, des échantillons bien choisis et des tests d’analyse de données.',
-    imageUrl: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
+    summary:
+        'Ce module apprend à fonder une conclusion d’audit sur des preuves fiables, des échantillons bien choisis et des tests d’analyse de données.',
+    imageUrl:
+        'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
   ),
   CisaModuleContent(
     week: 5,
@@ -134,7 +142,8 @@ const cisaModules = <CisaModuleContent>[
       'Une recommandation doit être suivie et escaladée si besoin.',
       'La qualité de la rédaction conditionne l’impact réel de l’audit.',
     ],
-    summary: 'Le module développe l’écriture professionnelle de l’audit et la mécanique de suivi qui transforme un constat en action.',
+    summary:
+        'Le module développe l’écriture professionnelle de l’audit et la mécanique de suivi qui transforme un constat en action.',
   ),
   CisaModuleContent(
     week: 6,
@@ -151,7 +160,8 @@ const cisaModules = <CisaModuleContent>[
       'COBIT sert de cadre de lecture pour la stratégie et le pilotage.',
       'Les défaillances de gouvernance se lisent souvent dans les arbitrages et les comités.',
     ],
-    summary: 'Ce module relie stratégie, gouvernance et référentiel COBIT pour évaluer si les TI servent réellement les objectifs métier.',
+    summary:
+        'Ce module relie stratégie, gouvernance et référentiel COBIT pour évaluer si les TI servent réellement les objectifs métier.',
   ),
   CisaModuleContent(
     week: 7,
@@ -168,7 +178,8 @@ const cisaModules = <CisaModuleContent>[
       'La séparation des tâches réduit les risques de fraude et d’erreur.',
       'Les contrôles RH accompagnent tout le cycle de vie des employés.',
     ],
-    summary: 'Le module donne les fondations organisationnelles et documentaires de la sécurité et du pilotage des risques TI.',
+    summary:
+        'Le module donne les fondations organisationnelles et documentaires de la sécurité et du pilotage des risques TI.',
   ),
   CisaModuleContent(
     week: 8,
@@ -185,7 +196,8 @@ const cisaModules = <CisaModuleContent>[
       'Les contrats doivent prévoir audit, réversibilité et performance.',
       'Le rapport SOC aide à apprécier les contrôles chez le tiers.',
     ],
-    summary: 'Ce module prépare à auditer les tiers, le cloud et les engagements de service, avec un regard contractuel et opérationnel.',
+    summary:
+        'Ce module prépare à auditer les tiers, le cloud et les engagements de service, avec un regard contractuel et opérationnel.',
   ),
   CisaModuleContent(
     week: 9,
@@ -202,7 +214,8 @@ const cisaModules = <CisaModuleContent>[
       'Les outils de pilotage servent à objectiver l’avancement et les dérives.',
       'Le rôle de l’auditeur est de conseiller sans prendre la responsabilité du projet.',
     ],
-    summary: 'Le module apprend à lire un projet comme un auditeur : faisabilité, rentabilité, gouvernance et signaux d’alerte.',
+    summary:
+        'Le module apprend à lire un projet comme un auditeur : faisabilité, rentabilité, gouvernance et signaux d’alerte.',
   ),
   CisaModuleContent(
     week: 10,
@@ -219,7 +232,8 @@ const cisaModules = <CisaModuleContent>[
       'La traçabilité des exigences jusqu’aux tests est essentielle.',
       'La séparation des environnements et la revue de code réduisent le risque.',
     ],
-    summary: 'Ce module couvre la qualité des exigences et les contrôles applicatifs nécessaires pour sécuriser le cycle de développement.',
+    summary:
+        'Ce module couvre la qualité des exigences et les contrôles applicatifs nécessaires pour sécuriser le cycle de développement.',
   ),
   CisaModuleContent(
     week: 11,
@@ -236,7 +250,8 @@ const cisaModules = <CisaModuleContent>[
       'La migration se prouve par des rapprochements et des journaux de rejets.',
       'Le plan de retour arrière et les changements d’urgence sont des points d’audit majeurs.',
     ],
-    summary: 'Le module traite le passage en production : tests, migration, change management et validation finale avant exploitation.',
+    summary:
+        'Le module traite le passage en production : tests, migration, change management et validation finale avant exploitation.',
   ),
   CisaModuleContent(
     week: 12,
@@ -253,7 +268,8 @@ const cisaModules = <CisaModuleContent>[
       'Les utilitaires système et l’ordonnanceur doivent être étroitement contrôlés.',
       'La disponibilité dépend de la redondance, de la capacité et de la supervision.',
     ],
-    summary: 'Ce module explique comment l’exploitation maintient les services, les traitements et la disponibilité au quotidien.',
+    summary:
+        'Ce module explique comment l’exploitation maintient les services, les traitements et la disponibilité au quotidien.',
   ),
   CisaModuleContent(
     week: 13,
@@ -270,7 +286,8 @@ const cisaModules = <CisaModuleContent>[
       'La CMDB doit rester cohérente avec la réalité et les changements.',
       'Les indicateurs ne valent que si les données de base sont fiables.',
     ],
-    summary: 'Le module structure la gestion du support : incidents, problèmes, configuration et pilotage de service.',
+    summary:
+        'Le module structure la gestion du support : incidents, problèmes, configuration et pilotage de service.',
   ),
   CisaModuleContent(
     week: 14,
@@ -287,7 +304,8 @@ const cisaModules = <CisaModuleContent>[
       'La copie doit être hors site ou immuable pour résister aux rançongiciels.',
       'La sauvegarde n’est pas l’archivage : les finalités sont différentes.',
     ],
-    summary: 'Le module final couvre la continuité des données, la restauration, l’archivage et les protections indispensables contre la perte et le chiffrement.',
+    summary:
+        'Le module final couvre la continuité des données, la restauration, l’archivage et les protections indispensables contre la perte et le chiffrement.',
   ),
   CisaModuleContent(
     week: 15,
@@ -304,12 +322,14 @@ const cisaModules = <CisaModuleContent>[
       'RTO doit rester inférieur à la DMIA ; la sécurité des personnes passe avant tout.',
       'Un PCA doit être approuvé, mis à jour et testé régulièrement.',
     ],
-    summary: 'Le module pose les bases de la continuité d’activité : BIA, objectifs, plans, tests et cellule de crise.',
+    summary:
+        'Le module pose les bases de la continuité d’activité : BIA, objectifs, plans, tests et cellule de crise.',
   ),
   CisaModuleContent(
     week: 16,
     module: 16,
-    title: 'SLA, performance, résilience, continuité des services et fournisseurs',
+    title:
+        'SLA, performance, résilience, continuité des services et fournisseurs',
     goals: [
       'Distinguer SLA, OLA, contrat de sous-traitance et catalogue de services.',
       'Rédiger des indicateurs de niveau de service mesurables.',
@@ -321,12 +341,14 @@ const cisaModules = <CisaModuleContent>[
       'La résilience dépend aussi des fournisseurs critiques et de la stratégie de sortie.',
       'Le pilotage des services doit couvrir les engagements et les écarts.',
     ],
-    summary: 'Le module traite des niveaux de service, de la résilience opérationnelle et du pilotage des dépendances fournisseurs.',
+    summary:
+        'Le module traite des niveaux de service, de la résilience opérationnelle et du pilotage des dépendances fournisseurs.',
   ),
   CisaModuleContent(
     week: 17,
     module: 17,
-    title: 'Gouvernance de la sécurité, classification, propriété et cycle de vie des actifs',
+    title:
+        'Gouvernance de la sécurité, classification, propriété et cycle de vie des actifs',
     goals: [
       'Expliquer les objectifs de sécurité et les notions complémentaires.',
       'Décrire l’organisation de la sécurité et les rôles associés.',
@@ -338,12 +360,14 @@ const cisaModules = <CisaModuleContent>[
       'La classification guide les protections à appliquer selon la sensibilité.',
       'Propriétaire, dépositaire et utilisateur n’ont pas les mêmes responsabilités.',
     ],
-    summary: 'Le module ouvre le domaine 5 avec la gouvernance de la sécurité et le cycle de vie des actifs informationnels.',
+    summary:
+        'Le module ouvre le domaine 5 avec la gouvernance de la sécurité et le cycle de vie des actifs informationnels.',
   ),
   CisaModuleContent(
     week: 18,
     module: 18,
-    title: 'Gestion des identités et des accès, authentification, autorisation, privilèges et SoD',
+    title:
+        'Gestion des identités et des accès, authentification, autorisation, privilèges et SoD',
     goals: [
       'Distinguer identification, authentification, autorisation et traçabilité.',
       'Évaluer les mécanismes d’authentification et les contrôles d’accès.',
@@ -355,12 +379,14 @@ const cisaModules = <CisaModuleContent>[
       'La séparation des tâches évite qu’un seul acteur cumule des pouvoirs critiques.',
       'Les revues de droits et les comptes à privilèges sont des points d’audit majeurs.',
     ],
-    summary: 'Le module couvre l’IAM, les mécanismes d’accès et la maîtrise des privilèges.',
+    summary:
+        'Le module couvre l’IAM, les mécanismes d’accès et la maîtrise des privilèges.',
   ),
   CisaModuleContent(
     week: 19,
     module: 19,
-    title: 'Sécurité physique, réseaux, systèmes, cloud, chiffrement et architecture de sécurité',
+    title:
+        'Sécurité physique, réseaux, systèmes, cloud, chiffrement et architecture de sécurité',
     goals: [
       'Auditer les protections physiques et environnementales d’un site.',
       'Évaluer la segmentation, le filtrage et la supervision du réseau.',
@@ -372,12 +398,14 @@ const cisaModules = <CisaModuleContent>[
       'La sécurité physique, réseau et cloud doit rester cohérente avec l’architecture.',
       'Le chiffrement n’est utile que si les clés sont correctement protégées.',
     ],
-    summary: 'Le module traite de la sécurité des infrastructures, du cloud, du chiffrement et de l’architecture de protection.',
+    summary:
+        'Le module traite de la sécurité des infrastructures, du cloud, du chiffrement et de l’architecture de protection.',
   ),
   CisaModuleContent(
     week: 20,
     module: 20,
-    title: 'Sécurité applicative, bases de données, API, vulnérabilités et développement sécurisé',
+    title:
+        'Sécurité applicative, bases de données, API, vulnérabilités et développement sécurisé',
     goals: [
       'Reconnaître les familles de vulnérabilités applicatives.',
       'Vérifier les contrôles de sécurité des bases de données et des API.',
@@ -389,12 +417,14 @@ const cisaModules = <CisaModuleContent>[
       'Les contrôles doivent être intégrés tôt dans le cycle de développement.',
       'La priorisation des vulnérabilités dépend du risque réel pour l’organisation.',
     ],
-    summary: 'Le module se concentre sur les applications, les bases de données, les API et le développement sécurisé.',
+    summary:
+        'Le module se concentre sur les applications, les bases de données, les API et le développement sécurisé.',
   ),
   CisaModuleContent(
     week: 21,
     module: 21,
-    title: 'Journalisation, surveillance, détection, réponse aux incidents, sensibilisation et menaces',
+    title:
+        'Journalisation, surveillance, détection, réponse aux incidents, sensibilisation et menaces',
     goals: [
       'Définir ce qu’il faut journaliser et comment protéger les journaux.',
       'Décrire le rôle d’un SIEM et d’un centre opérationnel de sécurité.',
@@ -406,7 +436,8 @@ const cisaModules = <CisaModuleContent>[
       'Les journaux doivent être centralisés, protégés et exploités.',
       'La sensibilisation fait partie du dispositif de défense.',
     ],
-    summary: 'Le module couvre la surveillance, la détection, la réponse aux incidents et la sensibilisation.',
+    summary:
+        'Le module couvre la surveillance, la détection, la réponse aux incidents et la sensibilisation.',
   ),
   CisaModuleContent(
     week: 22,
@@ -423,7 +454,8 @@ const cisaModules = <CisaModuleContent>[
       'Il rassemble les domaines 1, 2 et 3 en mode synthèse.',
       'Les erreurs récurrentes doivent être consignées pour la suite.',
     ],
-    summary: 'Le module lance la révision structurée des trois premiers domaines de l’examen.',
+    summary:
+        'Le module lance la révision structurée des trois premiers domaines de l’examen.',
   ),
   CisaModuleContent(
     week: 23,
@@ -440,12 +472,14 @@ const cisaModules = <CisaModuleContent>[
       'La révision doit reprendre les erreurs et les notions à renforcer.',
       'Les deux derniers domaines représentent plus de la moitié de l’examen.',
     ],
-    summary: 'Le module consolide les domaines 4 et 5 avant la simulation finale.',
+    summary:
+        'Le module consolide les domaines 4 et 5 avant la simulation finale.',
   ),
   CisaModuleContent(
     week: 24,
     module: 24,
-    title: 'Examens blancs, analyse des erreurs, stratégie de temps et plan de révision final',
+    title:
+        'Examens blancs, analyse des erreurs, stratégie de temps et plan de révision final',
     goals: [
       'Réaliser un examen blanc complet et l’analyser.',
       'Construire une stratégie de temps pour l’examen officiel.',
@@ -457,6 +491,7 @@ const cisaModules = <CisaModuleContent>[
       'La stratégie de temps et le plan de révision deviennent prioritaires.',
       'L’examen blanc sert à mesurer la maturité de la préparation.',
     ],
-    summary: 'Le module conclut le parcours avec examens blancs, correction et plan final.',
+    summary:
+        'Le module conclut le parcours avec examens blancs, correction et plan final.',
   ),
 ];

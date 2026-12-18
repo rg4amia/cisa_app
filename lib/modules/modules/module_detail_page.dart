@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -11,6 +12,14 @@ import 'cisa_tags.dart';
 import 'cisa_modules.dart';
 import 'module_content_view.dart';
 import 'module_annotations.dart';
+
+/// One page of the stepper.
+class _Step {
+  const _Step(this.title, this.icon, this.builder);
+  final String title;
+  final IconData icon;
+  final Widget Function(BuildContext) builder;
+}
 
 class ModuleDetailPage extends StatefulWidget {
   const ModuleDetailPage({super.key, required this.module});
@@ -32,49 +41,69 @@ class ModuleDetailPage extends StatefulWidget {
 
 class _ModuleDetailPageState extends State<ModuleDetailPage> {
   double _scale = 1.0;
-
-  final _scrollController = ScrollController();
-  bool _showScrollToTop = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_updateScrollToTopVisibility);
-  }
+  final _pageController = PageController();
+  int _index = 0;
+  late final Future<List<CourseStep>> _course = loadCourseSteps(
+    widget.module.module,
+  );
 
   @override
   void dispose() {
-    _scrollController
-      ..removeListener(_updateScrollToTopVisibility)
-      ..dispose();
+    _pageController.dispose();
     super.dispose();
-  }
-
-  void _updateScrollToTopVisibility() {
-    final shouldShow = _scrollController.offset > 420;
-    if (shouldShow != _showScrollToTop) {
-      setState(() => _showScrollToTop = shouldShow);
-    }
-  }
-
-  void _scrollToTop() {
-    if (!_scrollController.hasClients) return;
-    _scrollController.animateTo(
-      0,
-      duration: const Duration(milliseconds: 550),
-      curve: Curves.easeInOutCubic,
-    );
   }
 
   void _zoom(double delta) =>
       setState(() => _scale = (_scale + delta).clamp(0.9, 1.4));
 
+  void _go(int i) => _pageController.animateToPage(
+    i,
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutCubic,
+  );
+
+  List<_Step> _steps(List<CourseStep> course, CisaDomain domain) {
+    final module = widget.module;
+    return [
+      _Step(
+        'Présentation',
+        Icons.home_rounded,
+        (c) => _Hero(
+          module: module,
+          domain: domain,
+          steps: course.length + 4,
+          onStart: () => _go(1),
+        ),
+      ),
+      _Step(
+        'Objectifs',
+        Icons.flag_rounded,
+        (c) => _Overview(module: module, part: 0),
+      ),
+      _Step(
+        'Points clés et résumé',
+        Icons.key_rounded,
+        (c) => _Overview(module: module, part: 1),
+      ),
+      for (var i = 0; i < course.length; i++)
+        _Step(
+          course[i].title.isEmpty ? 'Cours' : course[i].title,
+          Icons.menu_book_rounded,
+          (c) =>
+              CourseStepBody(step: course[i], module: module.module, index: i),
+        ),
+      _Step(
+        'Conclusion',
+        Icons.emoji_events_rounded,
+        (c) => _Finish(module: module.module),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final module = widget.module;
     final domain = CisaDomain.forModule(module.module);
-    final progress = Get.find<ProgressController>();
 
     return Scaffold(
       body: SafeArea(
@@ -82,132 +111,319 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
-              child: ListView(
-                controller: _scrollController,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
-                children: [
-                  Row(
+              child: FutureBuilder<List<CourseStep>>(
+                future: _course,
+                builder: (context, snap) {
+                  if (snap.hasError) {
+                    return const Center(
+                      child: Text('Contenu du cours indisponible.'),
+                    );
+                  }
+                  if (!snap.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final steps = _steps(snap.data!, domain);
+                  final last = steps.length - 1;
+                  return Column(
                     children: [
-                      IconButton.filledTonal(
-                        onPressed: Get.back,
-                        icon: const Icon(Icons.arrow_back_rounded),
+                      _TopBar(
+                        index: _index,
+                        total: steps.length,
+                        accent: domain.color,
+                        title: steps[_index].title,
+                        scale: _scale,
+                        onZoom: _zoom,
                       ),
-                      const Spacer(),
-                      _ZoomButton(
-                        icon: Icons.text_decrease_rounded,
-                        onTap: () => _zoom(-0.1),
-                        enabled: _scale > 0.95,
+                      Expanded(
+                        child: MediaQuery(
+                          data: MediaQuery.of(
+                            context,
+                          ).copyWith(textScaler: TextScaler.linear(_scale)),
+                          child: PageView.builder(
+                            controller: _pageController,
+                            itemCount: steps.length,
+                            onPageChanged: (i) => setState(() => _index = i),
+                            itemBuilder: (context, i) => _StepPage(
+                              key: PageStorageKey('step-$i'),
+                              step: steps[i],
+                              showHeader: i != 0 && i != last,
+                              number: i,
+                            ),
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      _ZoomButton(
-                        icon: Icons.text_increase_rounded,
-                        onTap: () => _zoom(0.1),
-                        enabled: _scale < 1.35,
+                      _BottomNav(
+                        index: _index,
+                        last: last,
+                        steps: steps,
+                        onGo: _go,
+                        onBack: Get.back,
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  FadeSlideIn(
-                    child: _Hero(module: module, domain: domain),
-                  ),
-                  const SizedBox(height: 20),
-                  MediaQuery(
-                    data: MediaQuery.of(
-                      context,
-                    ).copyWith(textScaler: TextScaler.linear(_scale)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        FadeSlideIn(
-                          delay: const Duration(milliseconds: 80),
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: CourseSection(
-                              title: 'Aperçu du module',
-                              icon: Icons.flag_rounded,
-                              accent: domain.color,
-                              initiallyExpanded: true,
-                              child: _Overview(module: module),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-                          child: Text(
-                            'COURS COMPLET',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                        ),
-                        ModuleContentView(
-                          module: module.module,
-                          accent: domain.color,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _QuizButton(module: module.module),
-                  const SizedBox(height: 10),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 200),
-                    child: Obx(() {
-                      final done = progress.isDone(module.module);
-                      return AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        transitionBuilder: (child, anim) => ScaleTransition(
-                          scale: CurvedAnimation(
-                            parent: anim,
-                            curve: Curves.easeOutBack,
-                          ),
-                          child: FadeTransition(opacity: anim, child: child),
-                        ),
-                        child: FilledButton.icon(
-                          key: ValueKey(done),
-                          style: done
-                              ? FilledButton.styleFrom(
-                                  backgroundColor: AppTints.green,
-                                  foregroundColor: theme.colorScheme.primary,
-                                )
-                              : null,
-                          onPressed: () => progress.toggle(module.module),
-                          icon: Icon(
-                            done
-                                ? Icons.check_circle_rounded
-                                : Icons.check_rounded,
-                          ),
-                          label: Text(
-                            done ? 'Module terminé' : 'Marquer comme terminé',
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),
         ),
       ),
-      floatingActionButton: AnimatedSlide(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        offset: _showScrollToTop ? Offset.zero : const Offset(0, 0.5),
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
-          opacity: _showScrollToTop ? 1 : 0,
-          child: IgnorePointer(
-            ignoring: !_showScrollToTop,
-            child: FloatingActionButton.small(
-              heroTag: 'module-scroll-to-top',
-              tooltip: 'Revenir en haut du cours',
-              onPressed: _scrollToTop,
-              child: const Icon(Icons.arrow_upward_rounded),
-            ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.index,
+    required this.total,
+    required this.accent,
+    required this.title,
+    required this.scale,
+    required this.onZoom,
+  });
+
+  final int index;
+  final int total;
+  final Color accent;
+  final String title;
+  final double scale;
+  final void Function(double) onZoom;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton.filledTonal(
+                visualDensity: VisualDensity.compact,
+                onPressed: Get.back,
+                icon: const Icon(Icons.close_rounded),
+                tooltip: 'Quitter le module',
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Étape ${index + 1} sur $total',
+                      style: theme.textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: (index + 1) / total),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, v, _) => LinearProgressIndicator(
+                          value: v,
+                          minHeight: 5,
+                          color: accent,
+                          backgroundColor: accent.withValues(alpha: 0.18),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _ZoomButton(
+                icon: Icons.text_decrease_rounded,
+                onTap: () => onZoom(-0.1),
+                enabled: scale > 0.95,
+              ),
+              const SizedBox(width: 6),
+              _ZoomButton(
+                icon: Icons.text_increase_rounded,
+                onTap: () => onZoom(0.1),
+                enabled: scale < 1.35,
+              ),
+            ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepPage extends StatelessWidget {
+  const _StepPage({
+    super.key,
+    required this.step,
+    required this.showHeader,
+    required this.number,
+  });
+
+  final _Step step;
+  final bool showHeader;
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showHeader) ...[
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    step.icon,
+                    size: 20,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    step.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          step.builder(context),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({
+    required this.index,
+    required this.last,
+    required this.steps,
+    required this.onGo,
+    required this.onBack,
+  });
+
+  final int index;
+  final int last;
+  final List<_Step> steps;
+  final void Function(int) onGo;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLast = index == last;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       ),
+      child: Row(
+        children: [
+          if (index > 0)
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                visualDensity: VisualDensity.compact,
+              ),
+              onPressed: () => onGo(index - 1),
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: const Text('Précédent'),
+            )
+          else
+            const SizedBox(width: 0),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                visualDensity: VisualDensity.compact,
+              ),
+              onPressed: isLast ? onBack : () => onGo(index + 1),
+              iconAlignment: IconAlignment.end,
+              icon: Icon(
+                isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
+              ),
+              label: Text(
+                isLast ? 'Terminer' : 'Suivant · ${steps[index + 1].title}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Finish extends StatelessWidget {
+  const _Finish({required this.module});
+
+  final int module;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final progress = Get.find<ProgressController>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Icon(
+          Icons.emoji_events_rounded,
+          size: 44,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Cours terminé !',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Testez vos connaissances puis validez le module.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 16),
+        _QuizButton(module: module),
+        const SizedBox(height: 10),
+        Obx(() {
+          final done = progress.isDone(module);
+          return FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 42),
+              visualDensity: VisualDensity.compact,
+              backgroundColor: done ? AppTints.green : null,
+              foregroundColor: done ? theme.colorScheme.primary : null,
+            ),
+            onPressed: () => progress.toggle(module),
+            icon: Icon(done ? Icons.check_circle_rounded : Icons.check_rounded),
+            label: Text(done ? 'Module terminé' : 'Marquer comme terminé'),
+          );
+        }),
+      ],
     );
   }
 }
@@ -226,6 +442,7 @@ class _ZoomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton.filledTonal(
+      visualDensity: VisualDensity.compact,
       onPressed: enabled ? onTap : null,
       icon: Icon(icon),
       tooltip: 'Taille du texte',
@@ -234,40 +451,56 @@ class _ZoomButton extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.module, required this.domain});
+  const _Hero({
+    required this.module,
+    required this.domain,
+    required this.steps,
+    required this.onStart,
+  });
 
   final CisaModuleContent module;
   final CisaDomain domain;
+  final int steps;
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final imageUrl = moduleImageUrl(module);
 
-    return AppSurfaceCard(
-      radius: 28,
+    final card = AppSurfaceCard(
+      radius: 22,
       padding: EdgeInsets.zero,
       color: theme.colorScheme.surfaceContainerHighest,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 240,
+              height: 160,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    imageUrl,
+                  CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    fadeInDuration: const Duration(milliseconds: 200),
+                    placeholder: (context, url) => ColoredBox(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                    ),
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.image_not_supported_rounded,
-                        color: theme.colorScheme.onSurfaceVariant,
-                        size: 40,
+                    errorWidget: (context, error, stackTrace) => Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            domain.color,
+                            theme.colorScheme.primary.withValues(alpha: 0.85),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -299,25 +532,13 @@ class _Hero extends StatelessWidget {
                         '${module.module}',
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: Colors.white,
-                          shadows: const [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 1))],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 20,
-                    top: 20,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        'Semaine ${module.week}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          shadows: const [
+                            Shadow(
+                              color: Colors.black54,
+                              blurRadius: 8,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -334,14 +555,21 @@ class _Hero extends StatelessWidget {
                           style: theme.textTheme.labelMedium?.copyWith(
                             letterSpacing: 0.8,
                             color: Colors.white,
-                          shadows: const [Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 1))],
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black87,
+                                blurRadius: 10,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           module.title,
-                          style: theme.textTheme.headlineSmall?.copyWith(
+                          style: theme.textTheme.titleLarge?.copyWith(
                             height: 1.15,
+                            fontWeight: FontWeight.w800,
                             color: Colors.white,
                           ),
                         ),
@@ -352,7 +580,7 @@ class _Hero extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -362,9 +590,15 @@ class _Hero extends StatelessWidget {
                     children: [
                       _Pill(
                         icon: Icons.layers_rounded,
-                        label: domain.weight == null ? domain.short : '${domain.short} · ${domain.weight}',
+                        label: domain.weight == null
+                            ? domain.short
+                            : '${domain.short} · ${domain.weight}',
                       ),
-                      if (module.module > 1) const _Pill(icon: Icons.schedule_rounded, label: '10 h'),
+                      if (module.module > 1)
+                        const _Pill(
+                          icon: Icons.schedule_rounded,
+                          label: '10 h',
+                        ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -372,7 +606,8 @@ class _Hero extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final t in tagsOf(module.module)) _Pill(label: '#$t'),
+                      for (final t in tagsOf(module.module))
+                        _Pill(label: '#$t'),
                     ],
                   ),
                 ],
@@ -380,6 +615,150 @@ class _Hero extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+
+    final quiz = Get.find<QuizController>();
+    final goals = module.goals.take(3).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _StatTile(
+                icon: Icons.layers_rounded,
+                value: '$steps',
+                label: 'étapes',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatTile(
+                icon: Icons.flag_rounded,
+                value: '${module.goals.length}',
+                label: 'objectifs',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatTile(
+                icon: Icons.key_rounded,
+                value: '${module.keyPoints.length}',
+                label: 'points clés',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Obx(
+                () => _StatTile(
+                  icon: Icons.quiz_rounded,
+                  value: quiz.ready.value
+                      ? '${quiz.countFor(module.module)}'
+                      : '–',
+                  label: 'questions',
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (goals.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          AppSurfaceCard(
+            radius: 22,
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CE QUE VOUS ALLEZ APPRENDRE',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final g in goals)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            g,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            visualDensity: VisualDensity.compact,
+          ),
+          onPressed: onStart,
+          iconAlignment: IconAlignment.end,
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: const Text('Commencer le module'),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppSurfaceCard(
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      child: Column(
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall,
+          ),
+        ],
       ),
     );
   }
@@ -395,7 +774,7 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(999),
@@ -420,9 +799,12 @@ class _Pill extends StatelessWidget {
 }
 
 class _Overview extends StatelessWidget {
-  const _Overview({required this.module});
+  const _Overview({required this.module, required this.part});
 
   final CisaModuleContent module;
+
+  /// 0 = objectifs, 1 = points clés + résumé.
+  final int part;
 
   @override
   Widget build(BuildContext context) {
@@ -434,17 +816,23 @@ class _Overview extends StatelessWidget {
         style: theme.textTheme.labelMedium?.copyWith(letterSpacing: 0.6),
       ),
     );
+    if (part == 0) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < module.goals.length; i++)
+            _annotatedBullet(
+              context,
+              module,
+              module.goals[i],
+              'overview:goal:$i',
+            ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        label('OBJECTIFS'),
-        for (var i = 0; i < module.goals.length; i++)
-          _annotatedBullet(
-            context,
-            module,
-            module.goals[i],
-            'overview:goal:$i',
-          ),
         label('POINTS CLÉS'),
         for (var i = 0; i < module.keyPoints.length; i++)
           _annotatedBullet(
@@ -505,6 +893,11 @@ Widget _annotatedBullet(
   );
 }
 
+final _compactBtn = OutlinedButton.styleFrom(
+  minimumSize: const Size(0, 42),
+  visualDensity: VisualDensity.compact,
+);
+
 class _QuizButton extends StatelessWidget {
   const _QuizButton({required this.module});
 
@@ -520,6 +913,7 @@ class _QuizButton extends StatelessWidget {
       return Column(
         children: [
           OutlinedButton.icon(
+            style: _compactBtn,
             onPressed: () => QuizSessionPage.open(
               title: 'Module $module · QCM',
               questions: quiz.questionsFor(module),
@@ -532,8 +926,9 @@ class _QuizButton extends StatelessWidget {
                   : 'Refaire le QCM · meilleur ${r.best} %',
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           OutlinedButton.icon(
+            style: _compactBtn,
             onPressed: () => OpenEvalPage.startFull(module),
             icon: const Icon(Icons.assignment_turned_in_outlined),
             label: Text(

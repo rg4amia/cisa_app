@@ -29,4 +29,5 @@ const moduleTags = <int, List<String>>{
 List<String> tagsOf(int module) => moduleTags[module] ?? const [];
 
 /// All distinct tags, sorted alphabetically.
-List<String> get allTags => (moduleTags.values.expand((t) => t).toSet().toList()..sort());
+List<String> get allTags =>
+    (moduleTags.values.expand((t) => t).toSet().toList()..sort());

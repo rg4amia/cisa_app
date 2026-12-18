@@ -38,6 +38,13 @@ class ProgressController extends GetxController {
     await _save();
   }
 
+  Future<void> replaceAll(List<int> modules) async {
+    completed
+      ..clear()
+      ..addAll(modules.where((m) => m >= 1 && m <= totalModules));
+    await _save();
+  }
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();

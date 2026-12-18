@@ -96,6 +96,43 @@ class SettingsController extends GetxController {
     await _refreshEveningReminder();
   }
 
+  Future<void> applySnapshot(Map<String, dynamic> snapshot) async {
+    final savedTheme = snapshot['themeMode'] as String?;
+    if (savedTheme != null) {
+      themeMode.value = ThemeMode.values.firstWhere((m) => m.name == savedTheme, orElse: () => ThemeMode.system);
+    }
+    final savedFont = snapshot['fontFamily'] as String?;
+    if (savedFont != null && fonts.containsValue(savedFont)) {
+      fontFamily.value = savedFont;
+    }
+    final savedScale = snapshot['textScale'];
+    if (savedScale is num) textScale.value = savedScale.toDouble().clamp(0.8, 1.5);
+    if (snapshot['studyDays'] is List) {
+      final savedDays = (snapshot['studyDays'] as List<dynamic>).whereType<num>().map((e) => e.toInt()).where((d) => d >= 1 && d <= 7).toSet();
+      studyDays.assignAll(savedDays);
+    }
+    final reminderOn = snapshot['reminderEnabled'];
+    if (reminderOn is bool) reminderEnabled.value = reminderOn;
+    final reminderMinutes = snapshot['reminderMinutes'];
+    if (reminderMinutes is num) {
+      final m = reminderMinutes.toInt().clamp(0, 1439);
+      reminderTime.value = TimeOfDay(hour: m ~/ 60, minute: m % 60);
+    }
+
+    await _save((p) async {
+      await p.setString(_themeKey, themeMode.value.name);
+      await p.setStringList(_daysKey, (studyDays.toList()..sort()).map((e) => '$e').toList());
+      await p.setString(_fontKey, fontFamily.value);
+      await p.setDouble(_scaleKey, textScale.value);
+      await p.setBool(_reminderOnKey, reminderEnabled.value);
+      await p.setInt(_reminderTimeKey, reminderTime.value.hour * 60 + reminderTime.value.minute);
+    });
+    if (reminderEnabled.value) {
+      await _reschedule();
+      await _refreshEveningReminder();
+    }
+  }
+
   Future<void> _reschedule() => ReminderService.instance.schedule(
         enabled: reminderEnabled.value,
         time: reminderTime.value,

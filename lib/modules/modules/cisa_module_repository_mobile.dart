@@ -76,27 +76,20 @@ class CisaModuleRepository {
     // in a later release (or edited text) reach devices with an older database.
     final batch = database.batch();
     for (final module in cisaModules) {
-      batch.insert(
-        'modules',
-        <String, Object?>{
-          'week': module.week,
-          'module_number': module.module,
-          'title': module.title,
-          'goals_json': jsonEncode(module.goals),
-          'key_points_json': jsonEncode(module.keyPoints),
-          'summary': module.summary,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      batch.insert('modules', <String, Object?>{
+        'week': module.week,
+        'module_number': module.module,
+        'title': module.title,
+        'goals_json': jsonEncode(module.goals),
+        'key_points_json': jsonEncode(module.keyPoints),
+        'summary': module.summary,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
     await batch.commit(noResult: true);
   }
 
   Future<List<CisaModuleContent>> getModules() async {
-    final rows = await _database.query(
-      'modules',
-      orderBy: 'week ASC',
-    );
+    final rows = await _database.query('modules', orderBy: 'week ASC');
 
     return rows
         .map(
