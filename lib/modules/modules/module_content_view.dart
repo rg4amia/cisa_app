@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
+import '../progress/progress_controller.dart';
 import 'module_annotations.dart';
 
 /// Loads the course of a module (docs-rag) and renders it as collapsible,
@@ -79,16 +81,20 @@ class _ModuleContentViewState extends State<ModuleContentView> {
                 delay: Duration(milliseconds: 70 * i),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: CourseSection(
-                    number: i + 1,
-                    title: secs[i].title,
-                    accent: widget.accent,
-                    child: _SectionBody(
-                      blocks: secs[i].blocks,
-                      module: widget.module,
-                      sectionIndex: i,
-                    ),
-                  ),
+                  child: Obx(() {
+                    final completed = Get.find<ProgressController>().isDone(widget.module);
+                    return CourseSection(
+                      number: i + 1,
+                      title: secs[i].title,
+                      accent: widget.accent,
+                      completed: completed,
+                      child: _SectionBody(
+                        blocks: secs[i].blocks,
+                        module: widget.module,
+                        sectionIndex: i,
+                      ),
+                    );
+                  }),
                 ),
               ),
           ],
@@ -98,7 +104,7 @@ class _ModuleContentViewState extends State<ModuleContentView> {
   }
 }
 
-/// Collapsible card with a numbered badge; the body animates open/closed.
+/// Collapsible step card with a numbered badge; the body animates open/closed.
 class CourseSection extends StatefulWidget {
   const CourseSection({
     super.key,
@@ -108,6 +114,7 @@ class CourseSection extends StatefulWidget {
     this.number,
     this.icon,
     this.initiallyExpanded = false,
+    this.completed = false,
   });
 
   final String title;
@@ -116,6 +123,7 @@ class CourseSection extends StatefulWidget {
   final int? number;
   final IconData? icon;
   final bool initiallyExpanded;
+  final bool completed;
 
   @override
   State<CourseSection> createState() => _CourseSectionState();
@@ -144,78 +152,115 @@ class _CourseSectionState extends State<CourseSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      decoration: BoxDecoration(
-        color: _open
-            ? theme.colorScheme.surface
-            : theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: _open ? theme.colorScheme.outline : Colors.transparent,
-          width: 1.2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final isStep = widget.number != null;
+    final isDone = widget.completed;
+    final indicatorColor = isDone
+        ? const Color(0xFF3CB371).withValues(alpha: _open ? 0.28 : 0.18)
+        : widget.accent.withValues(alpha: _open ? 0.32 : 0.18);
+    final lineColor = isDone
+        ? const Color(0xFF3CB371).withValues(alpha: _open ? 0.38 : 0.22)
+        : theme.colorScheme.outlineVariant.withValues(alpha: _open ? 0.2 : 0.42);
+    return Padding(
+      padding: const EdgeInsets.only(left: 12),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(24),
-            onTap: _toggle,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: widget.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: widget.icon != null
-                        ? Icon(
-                            widget.icon,
-                            size: 18,
-                            color: theme.colorScheme.primary,
-                          )
-                        : Text(
-                            '${widget.number}',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        height: 1.25,
-                      ),
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: _open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 250),
-                    child: Icon(
-                      Icons.expand_more_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ],
+          if (isStep)
+            Positioned(
+              left: 35,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 2,
+                color: lineColor,
               ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _open
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                    child: widget.child,
-                  )
-                : const SizedBox(width: double.infinity),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: _open
+                  ? theme.colorScheme.surface
+                  : theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: _open ? theme.colorScheme.outline : Colors.transparent,
+                width: 1.2,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(24),
+                  onTap: _toggle,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: indicatorColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isDone ? const Color(0xFF3CB371) : widget.accent,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: widget.icon != null
+                              ? Icon(
+                                  widget.icon,
+                                  size: 20,
+                                  color: isDone
+                                      ? const Color(0xFF2D8C57)
+                                      : theme.colorScheme.primary,
+                                )
+                              : Text(
+                                  widget.number == null ? '•' : '${widget.number}',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: isDone ? const Color(0xFF2D8C57) : null,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              height: 1.25,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        AnimatedRotation(
+                          turns: _open ? 0.5 : 0,
+                          duration: const Duration(milliseconds: 250),
+                          child: Icon(
+                            Icons.expand_more_rounded,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: _open
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                          child: widget.child,
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+              ],
+            ),
           ),
         ],
       ),
