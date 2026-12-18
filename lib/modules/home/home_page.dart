@@ -77,7 +77,7 @@ class _DashboardView extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   next == null
-                      ? 'Bravo, les 14 modules sont terminés'
+                      ? 'Bravo, les 24 modules sont terminés'
                       : '${progress.doneCount} / ${ProgressController.totalModules} modules · reprendre au module $next',
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -143,7 +143,7 @@ class _DashboardView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        Text('Les 14 modules', style: theme.textTheme.titleLarge),
+        Text('Les 24 modules', style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         Obx(
           () => controller.isLoadingModules.value

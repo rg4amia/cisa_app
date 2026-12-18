@@ -14,6 +14,16 @@ const moduleTags = <int, List<String>>{
   12: ['Exploitation', 'Supervision', 'Capacité'],
   13: ['Incidents', 'ITIL', 'Configurations'],
   14: ['Sauvegarde', 'Restauration', 'Protection des données'],
+  15: ['BIA', 'PCA', 'RTO'],
+  16: ['SLA', 'Résilience', 'Fournisseurs'],
+  17: ['Sécurité', 'Classification', 'Actifs'],
+  18: ['IAM', 'Authentification', 'SoD'],
+  19: ['Réseaux', 'Cloud', 'Chiffrement'],
+  20: ['Applications', 'Bases de données', 'API'],
+  21: ['Journalisation', 'Détection', 'Incidents'],
+  22: ['Révision', 'Domaine 1', 'Domaine 2'],
+  23: ['Révision', 'Domaine 4', 'Domaine 5'],
+  24: ['Examens blancs', 'Stratégie', 'Erreur'],
 };
 
 List<String> tagsOf(int module) => moduleTags[module] ?? const [];

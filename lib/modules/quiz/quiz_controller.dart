@@ -102,9 +102,9 @@ class QuizController extends GetxController {
 
   int get totalQuestions => _bank.values.fold(0, (a, l) => a + l.length);
 
-  /// Random questions across [modules] (default: all 14).
+  /// Random questions across [modules] (default: all 24).
   List<QuizQuestion> mixed({int count = 20, List<int>? modules}) {
-    final pool = (modules ?? List.generate(14, (i) => i + 1)).expand((m) => _bank[m] ?? const <QuizQuestion>[]).toList()
+    final pool = (modules ?? List.generate(24, (i) => i + 1)).expand((m) => _bank[m] ?? const <QuizQuestion>[]).toList()
       ..shuffle();
     return pool.take(count).toList();
   }

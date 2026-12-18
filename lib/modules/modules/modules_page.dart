@@ -47,7 +47,7 @@ class _ModulesPageState extends State<ModulesPage> {
         children: [
           const AppPageHeader(
             title: 'Modules CISA',
-            subtitle: '14 semaines pour préparer l’examen, domaine par domaine.',
+            subtitle: '24 semaines pour préparer l’examen, domaine par domaine.',
           ),
           const SizedBox(height: 16),
           AppSurfaceCard(

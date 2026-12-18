@@ -436,7 +436,7 @@ class AppChoiceButton extends StatelessWidget {
   }
 }
 
-/// Rounded progress bar with a label, e.g. "3 / 14 modules".
+/// Rounded progress bar with a label, e.g. "3 / 24 modules".
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.height = 10});
 

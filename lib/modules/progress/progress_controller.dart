@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Tracks which course modules the learner has completed (persisted locally).
 class ProgressController extends GetxController {
   static const _key = 'completed_modules';
-  static const totalModules = 14;
+  static const totalModules = 24;
 
   final completed = <int>{}.obs;
 
