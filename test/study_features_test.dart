@@ -179,4 +179,25 @@ void main() {
     expect(build(CardSource.values.toSet(), 2).every((c) => c.module == 2), isTrue);
     expect(build({}), isEmpty);
   });
+
+  test('explication des distracteurs : chaque mauvaise option de chaque question est expliquée', () async {
+    SharedPreferences.setMockInitialValues({});
+    final quiz = QuizController()..onInit();
+    for (var i = 0; i < 100 && !quiz.ready.value; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    final all = quiz.allQuestions;
+    expect(all, isNotEmpty);
+    for (final q in all) {
+      expect(q.distractors.length, q.options.length, reason: q.id);
+      for (var i = 0; i < q.options.length; i++) {
+        if (i == q.answer) {
+          expect(q.whyWrong(i), isNull, reason: '${q.id}: la bonne réponse n’a pas d’explication d’erreur');
+        } else {
+          expect(q.whyWrong(i), isNotNull, reason: '${q.id} option $i');
+          expect(q.whyWrong(i)!.length, greaterThan(15), reason: '${q.id} option $i');
+        }
+      }
+    }
+  });
 }

@@ -6,11 +6,13 @@ class QuizQuestion {
     required this.answer,
     required this.explanation,
     this.id = '',
+    this.distractors = const [],
   });
 
   /// [id] must stay stable between releases: the spaced-repetition deck keys on it.
   factory QuizQuestion.fromJson(int module, Map<String, dynamic> j, {String id = ''}) => QuizQuestion(
         id: id,
+        distractors: ((j['d'] as List?) ?? const []).cast<String>(),
         module: module,
         text: j['q'] as String,
         options: (j['o'] as List).cast<String>(),
@@ -20,11 +22,19 @@ class QuizQuestion {
 
   /// Stable identifier such as `q3-7` (QCM bank) or `e3-2` (evaluation bank); empty when unknown.
   final String id;
+
+  /// Why each option is wrong, indexed like [options] (empty string at [answer]).
+  /// Empty list when the question has no per-option explanation yet.
+  final List<String> distractors;
   final int module;
   final String text;
   final List<String> options;
   final int answer;
   final String explanation;
+
+  /// Explanation for option [i] when it is a wrong one, else null.
+  String? whyWrong(int i) =>
+      i != answer && i >= 0 && i < distractors.length && distractors[i].trim().isNotEmpty ? distractors[i] : null;
 }
 
 /// Scores are percentages (0-100).

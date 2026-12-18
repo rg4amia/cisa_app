@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../widgets/app_components.dart';
 import '../quiz/quiz_controller.dart';
 import '../quiz/quiz_models.dart';
+import '../quiz/quiz_session_page.dart' show WhyWrongList;
 import '../revision/srs_controller.dart';
 import 'mock_exam.dart';
 
@@ -563,6 +564,7 @@ class _Mistake extends StatelessWidget {
             const SizedBox(height: 8),
             Text(q.explanation, style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
           ],
+          WhyWrongList(question: q, picked: given),
         ],
       ),
     );

@@ -267,6 +267,7 @@ class _QuestionBody extends StatelessWidget {
                     Text(question.explanation,
                         style: theme.textTheme.bodyLarge?.copyWith(height: 1.5, fontSize: 15)),
                   ],
+                  WhyWrongList(question: question, picked: selected),
                 ],
               ),
             ),
@@ -519,6 +520,52 @@ class _Mistake extends StatelessWidget {
             const SizedBox(height: 8),
             Text(q.explanation, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, height: 1.45)),
           ],
+          WhyWrongList(question: q, picked: given),
+        ],
+      ),
+    );
+  }
+}
+
+/// Per-option explanation of why each wrong answer is wrong; the option the learner
+/// picked comes first. Renders nothing for questions without such explanations.
+class WhyWrongList extends StatelessWidget {
+  const WhyWrongList({super.key, required this.question, this.picked});
+
+  final QuizQuestion question;
+  final int? picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final wrong = [
+      for (var i = 0; i < question.options.length; i++)
+        if (question.whyWrong(i) != null) i,
+    ]..sort((a, b) => (a == picked ? 0 : 1).compareTo(b == picked ? 0 : 1));
+    if (wrong.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('POURQUOI LES AUTRES SONT FAUSSES', style: theme.textTheme.labelMedium?.copyWith(letterSpacing: 0.6)),
+          const SizedBox(height: 6),
+          for (final i in wrong)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${'ABCD'[i]}${i == picked ? ' (ta réponse)' : ''} : ',
+                      style: TextStyle(fontWeight: FontWeight.w800, color: i == picked ? AppTints.red : null),
+                    ),
+                    TextSpan(text: question.whyWrong(i)),
+                  ],
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+            ),
         ],
       ),
     );
