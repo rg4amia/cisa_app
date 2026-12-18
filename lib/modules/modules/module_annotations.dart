@@ -288,34 +288,36 @@ class AnnotatableText extends StatelessWidget {
     String quote, {
     required bool isTag,
   }) async {
-    final input = TextEditingController();
+    String draft = '';
     final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(isTag ? 'Ajouter un tag' : 'Ajouter une note'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Sélection : « $quote »',
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: input,
-              autofocus: true,
-              maxLength: isTag ? 32 : 500,
-              maxLines: isTag ? 1 : 4,
-              minLines: 1,
-              decoration: InputDecoration(
-                hintText: isTag ? 'Ex. : #risque' : 'Écris ta note personnelle',
-                border: const OutlineInputBorder(),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Sélection : « $quote »',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
-              onSubmitted: (text) => Navigator.pop(dialogContext, text),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                autofocus: true,
+                maxLength: isTag ? 32 : 500,
+                maxLines: isTag ? 1 : 4,
+                minLines: 1,
+                decoration: InputDecoration(
+                  hintText: isTag ? 'Ex. : #risque' : 'Écris ta note personnelle',
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (text) => draft = text,
+                onSubmitted: (text) => Navigator.pop(dialogContext, text),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -323,13 +325,12 @@ class AnnotatableText extends StatelessWidget {
             child: const Text('Annuler'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, input.text),
+            onPressed: () => Navigator.pop(dialogContext, draft),
             child: const Text('Enregistrer'),
           ),
         ],
       ),
     );
-    input.dispose();
     final normalized = value?.trim().replaceFirst(RegExp(r'^#+'), '');
     if (normalized == null || normalized.isEmpty) return;
     if (isTag) {
