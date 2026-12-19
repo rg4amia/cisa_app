@@ -55,20 +55,20 @@ jobs:
           import base64
           import json
           import os
+          import sys
+          import urllib.error
           import urllib.request
           from pathlib import Path
           
           api_key = os.environ['RESEND_API_KEY'].strip()
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
-          from_email = os.environ['RESEND_FROM_EMAIL'].strip()
+          from_email = os.environ.get('RESEND_FROM_EMAIL', '').strip() or 'onboarding@resend.dev'
           apk_path = Path('artifacts/my-cisa.apk')
           
           if not api_key:
               raise SystemExit('RESEND_API_KEY is empty')
           if not to_email:
               raise SystemExit('RESEND_TO_EMAIL is empty')
-          if not from_email:
-              raise SystemExit('RESEND_FROM_EMAIL is empty')
           if not apk_path.exists():
               raise SystemExit('APK artifact not found')
           
@@ -96,6 +96,11 @@ jobs:
               method='POST',
           )
           
-          with urllib.request.urlopen(request) as response:
-              print(response.read().decode('utf-8'))
+          try:
+              with urllib.request.urlopen(request) as response:
+                  sys.stdout.write(response.read().decode('utf-8'))
+          except urllib.error.HTTPError as error:
+              body = error.read().decode('utf-8', errors='replace')
+              sys.stderr.write(body + '\n')
+              raise SystemExit(error.code)
           PY
