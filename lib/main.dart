@@ -31,6 +31,9 @@ Future<void> main() async {
         : ClerkAuth(
             config: ClerkAuthConfig(
               publishableKey: key,
+              // Télémétrie Clerk (dev) inutile; évite l'exception non gérée
+              // quand clerk-telemetry.com est injoignable.
+              telemetryPeriod: Duration.zero,
               redirectionGenerator: _generateClerkRedirectUri,
               deepLinkStream: appLinks.uriLinkStream.map(_handleClerkDeepLink),
             ),
