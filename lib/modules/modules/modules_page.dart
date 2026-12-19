@@ -312,6 +312,7 @@ class _ModulesPageState extends State<ModulesPage> {
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     height: 1.2,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -462,19 +463,22 @@ class _DomainSummary extends StatelessWidget {
                         ? domain.short
                         : '${domain.short} · ${domain.weight} de l’examen',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
+                      color: readableOn(domain.color),
                       letterSpacing: 0.4,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     domain.name,
-                    style: theme.textTheme.titleMedium?.copyWith(height: 1.25),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      height: 1.25,
+                      color: readableOn(domain.color),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '$done / ${modules.length} modules terminés',
-                    style: theme.textTheme.bodyMedium,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(domain.color).withValues(alpha: 0.82)),
                   ),
                 ],
               ),
@@ -485,12 +489,12 @@ class _DomainSummary extends StatelessWidget {
               children: [
                 Text(
                   score == null ? '—' : '$score %',
-                  style: theme.textTheme.headlineMedium,
+                  style: theme.textTheme.headlineMedium?.copyWith(color: readableOn(domain.color)),
                 ),
                 Text(
                   'note QCM',
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.primary,
+                    color: readableOn(domain.color),
                   ),
                 ),
               ],

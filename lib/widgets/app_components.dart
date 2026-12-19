@@ -10,6 +10,13 @@ class AppTints {
   static const red = Color(0xFFB3182D);
 }
 
+/// Returns a legible text/icon color for a given background.
+Color readableOn(Color background) {
+  return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? Colors.white
+      : const Color(0xFF10294A);
+}
+
 /// Faint square grid drawn behind every page.
 class AppGridBackground extends StatelessWidget {
   const AppGridBackground({super.key, required this.child});
@@ -67,10 +74,12 @@ class AppTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final background = color ?? theme.colorScheme.surfaceContainerHighest;
+    final onBackground = readableOn(background);
     return SizedBox(
       height: height,
       child: AppSurfaceCard(
-        color: color,
+        color: background,
         radius: 28,
         padding: const EdgeInsets.all(20),
         onTap: onTap,
@@ -79,10 +88,16 @@ class AppTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleLarge),
+                Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(color: onBackground),
+                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
-                  Text(subtitle!, style: theme.textTheme.bodyMedium),
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: onBackground.withValues(alpha: 0.82)),
+                  ),
                 ],
               ],
             ),
@@ -90,7 +105,7 @@ class AppTile extends StatelessWidget {
               Positioned(
                 right: 0,
                 bottom: 0,
-                child: Icon(icon, size: 44, color: theme.colorScheme.primary),
+                child: Icon(icon, size: 44, color: onBackground.withValues(alpha: 0.55)),
               ),
           ],
         ),

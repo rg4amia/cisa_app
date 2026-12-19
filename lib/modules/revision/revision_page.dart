@@ -76,14 +76,14 @@ class _RevisionPageState extends State<RevisionPage> {
                   children: [
                     Icon(
                       Icons.auto_stories_rounded,
-                      color: theme.colorScheme.primary,
+                      color: readableOn(AppTints.blue),
                     ),
                     const SizedBox(width: 10),
-                    Text('Ton parcours', style: theme.textTheme.titleMedium),
+                    Text('Ton parcours', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.blue))),
                     const Spacer(),
                     Text(
                       '$attempted / 14 testés',
-                      style: theme.textTheme.labelLarge,
+                      style: theme.textTheme.labelLarge?.copyWith(color: readableOn(AppTints.blue)),
                     ),
                   ],
                 ),
@@ -94,7 +94,7 @@ class _RevisionPageState extends State<RevisionPage> {
                   needsReview == 0
                       ? 'Tous les modules testés atteignent ${QuizController.passPct} %.'
                       : '$needsReview module${needsReview > 1 ? 's' : ''} à revoir ou à tester.',
-                  style: theme.textTheme.bodyMedium,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
                 ),
               ],
             ),
@@ -107,21 +107,26 @@ class _RevisionPageState extends State<RevisionPage> {
             radius: 24,
             padding: const EdgeInsets.all(16),
             onTap: FlashcardsPage.open,
-            child: Row(
-              children: [
-                Icon(Icons.style_rounded, color: theme.colorScheme.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Flashcards', style: theme.textTheme.titleMedium),
-                      Text('Questions, points clés et tes annotations', style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
+            child: Builder(
+              builder: (context) {
+                final onCard = readableOn(AppTints.mint);
+                return Row(
+                  children: [
+                    Icon(Icons.style_rounded, color: onCard),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Flashcards', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
+                          Text('Questions, points clés et tes annotations', style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82))),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: onCard),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 16),
@@ -254,7 +259,7 @@ class _RevisionModuleCard extends StatelessWidget {
                       children: [
                         Text(
                           module.title,
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.titleSmall?.copyWith(color: readableOn(domain.color)),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -264,7 +269,7 @@ class _RevisionModuleCard extends StatelessWidget {
                               ? '${domain.short} · Pas encore testé'
                               : '${domain.short} · Meilleur score : ${result!.best} %',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: readableOn(domain.color).withValues(alpha: 0.82),
                           ),
                         ),
                       ],
@@ -276,14 +281,12 @@ class _RevisionModuleCard extends StatelessWidget {
                       passed
                           ? Icons.check_circle_rounded
                           : Icons.replay_rounded,
-                      color: passed
-                          ? const Color(0xFF398455)
-                          : theme.colorScheme.primary,
+                      color: passed ? const Color(0xFF398455) : readableOn(domain.color),
                     )
                   else
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: theme.colorScheme.primary,
+                      color: readableOn(AppTints.green),
                     ),
                 ],
               ),
@@ -322,7 +325,7 @@ class _RevisionModuleCard extends StatelessWidget {
                                 Icon(
                                   Icons.push_pin_outlined,
                                   size: 18,
-                                  color: theme.colorScheme.primary,
+                                  color: readableOn(AppTints.green),
                                 ),
                                 const SizedBox(width: 9),
                                 Expanded(
@@ -373,6 +376,7 @@ class _SrsCard extends StatelessWidget {
     return Obx(() {
       final due = srs.dueCount;
       final upcoming = srs.upcomingCount;
+      final onCard = readableOn(AppTints.green);
       return AppSurfaceCard(
         color: AppTints.green,
         radius: 24,
@@ -382,11 +386,15 @@ class _SrsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.replay_circle_filled_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.replay_circle_filled_rounded, color: onCard),
                 const SizedBox(width: 10),
-                Text('Révision espacée', style: theme.textTheme.titleMedium),
+                Text('Révision espacée', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
                 const Spacer(),
-                TextButton(onPressed: StudyPlanPage.open, child: const Text('Plan d’examen')),
+                TextButton(
+                  onPressed: StudyPlanPage.open,
+                  style: TextButton.styleFrom(foregroundColor: onCard),
+                  child: const Text('Plan d’examen'),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -397,7 +405,7 @@ class _SrsCard extends StatelessWidget {
                       ? 'Rien à revoir aujourd’hui. $upcoming question${upcoming > 1 ? 's' : ''} programmée${upcoming > 1 ? 's' : ''} plus tard.'
                       : '$due question${due > 1 ? 's' : ''} à revoir aujourd’hui'
                           '${upcoming > 0 ? ' · $upcoming plus tard' : ''}.',
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
             ),
             if (due > 0) ...[
               const SizedBox(height: 12),

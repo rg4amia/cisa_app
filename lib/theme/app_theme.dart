@@ -191,10 +191,11 @@ class AppTheme {
 
   static ThemeData get dark {
     final scheme = ColorScheme.fromSeed(
-      seedColor: _accent,
+      seedColor: const Color(0xFF8DB4FF),
       brightness: Brightness.dark,
     ).copyWith(
       primary: const Color(0xFF8DB4FF),
+      onPrimary: const Color(0xFF0B1220),
       surface: const Color(0xFF0F172A),
       onSurface: const Color(0xFFF8FAFC),
       surfaceContainerHighest: const Color(0xFF1E293B),
@@ -204,17 +205,41 @@ class AppTheme {
       onError: const Color(0xFF111827),
     );
 
+    final baseText = GoogleFonts.figtreeTextTheme();
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0B1220),
-      textTheme: GoogleFonts.figtreeTextTheme().copyWith(
-        headlineLarge: GoogleFonts.figtree(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white),
-        headlineMedium: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
-        titleLarge: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
-        bodyLarge: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFFE2E8F0)),
-        bodyMedium: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, color: const Color(0xFFCBD5E1)),
+      textTheme: baseText.copyWith(
+        displayLarge: GoogleFonts.figtree(fontSize: 40, fontWeight: FontWeight.w800, height: 1.06, color: Colors.white),
+        displayMedium: GoogleFonts.figtree(fontSize: 32, fontWeight: FontWeight.w800, height: 1.08, color: Colors.white),
+        headlineLarge: GoogleFonts.figtree(fontSize: 28, fontWeight: FontWeight.w800, height: 1.1, color: Colors.white),
+        headlineMedium: GoogleFonts.figtree(fontSize: 24, fontWeight: FontWeight.w800, height: 1.12, color: Colors.white),
+        titleLarge: GoogleFonts.figtree(fontSize: 18, fontWeight: FontWeight.w700, height: 1.2, color: Colors.white),
+        titleMedium: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: Colors.white),
+        bodyLarge: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, height: 1.45, color: const Color(0xFFE2E8F0)),
+        bodyMedium: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, height: 1.45, color: const Color(0xFFCBD5E1)),
+        bodySmall: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w400, height: 1.35, color: const Color(0xFF94A3B8)),
+        titleSmall: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w700, height: 1.2, color: Colors.white),
+        headlineSmall: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w800, height: 1.15, color: Colors.white),
+        labelLarge: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700, height: 1.15, color: Colors.white),
+        labelMedium: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, height: 1.15, color: const Color(0xFFCBD5E1)),
+        labelSmall: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, height: 1.1, color: const Color(0xFFCBD5E1)),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: const Color(0xFF0B1220),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 72,
+        titleTextStyle: GoogleFonts.figtree(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+        ),
       ),
       cardTheme: CardThemeData(
         color: const Color(0xFF111B2F),
@@ -225,6 +250,117 @@ class AppTheme {
           side: const BorderSide(color: Color(0xFF243248), width: 1),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xFF8DB4FF),
+          foregroundColor: const Color(0xFF0B1220),
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF8DB4FF),
+          foregroundColor: const Color(0xFF0B1220),
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          textStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+          elevation: 0,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          side: const BorderSide(color: Color(0xFF475569), width: 1),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: const Color(0xFF8DB4FF),
+          textStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF111B2F),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        hintStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, color: const Color(0xFF94A3B8)),
+        labelStyle: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+        helperStyle: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w400, color: const Color(0xFF94A3B8)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFF475569), width: 1.2),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFF475569), width: 1.2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFF8DB4FF), width: 1.8),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFF28B74), width: 1.8),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFFF28B74), width: 1.8),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: const Color(0xFF1E293B),
+        labelTextStyle: WidgetStatePropertyAll(
+          GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: Color(0xFF8DB4FF), size: 26);
+          }
+          return const IconThemeData(color: Color(0xFF94A3B8), size: 26);
+        }),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Color(0xFF8DB4FF);
+          }
+          return const Color(0xFF111B2F);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Color(0xFF1E293B);
+          }
+          return const Color(0xFF111B2F);
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(Color(0xFF334155)),
+      ),
+      dividerTheme: const DividerThemeData(color: Color(0xFF243248), thickness: 1, space: 1),
+      iconTheme: const IconThemeData(color: Colors.white, size: 24),
+      extensions: const <ThemeExtension<dynamic>>[
+        _AppPalette(
+          bg: Color(0xFF0B1220),
+          surface: Color(0xFF0F172A),
+          surfaceSoft: Color(0xFF111B2F),
+          border: Color(0xFF243248),
+          text: Colors.white,
+          textMuted: Color(0xFFCBD5E1),
+          accent: Color(0xFF8DB4FF),
+          accentSoft: Color(0xFF1E293B),
+          success: Color(0xFF4DCB8B),
+          warning: Color(0xFFF4C95D),
+          danger: Color(0xFFF28B74),
+        ),
+      ],
     );
   }
 }

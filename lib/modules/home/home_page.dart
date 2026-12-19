@@ -231,6 +231,7 @@ class _ContinueCard extends StatelessWidget {
       final title = match.isEmpty ? null : match.first.title;
       final percent = (progress.ratio * 100).round();
 
+      final onCard = readableOn(AppTints.blue);
       return AppSurfaceCard(
         color: AppTints.blue,
         radius: 28,
@@ -248,10 +249,10 @@ class _ContinueCard extends StatelessWidget {
                         : started
                             ? 'Reprendre le cours'
                             : 'Commencer le cours',
-                    style: theme.textTheme.headlineSmall,
+                    style: theme.textTheme.headlineSmall?.copyWith(color: onCard),
                   ),
                 ),
-                Icon(Icons.arrow_forward_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.arrow_forward_rounded, color: onCard),
               ],
             ),
             const SizedBox(height: 6),
@@ -263,14 +264,14 @@ class _ContinueCard extends StatelessWidget {
                       : 'Module $next · $title',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
             ),
             const SizedBox(height: 18),
             AppProgressBar(value: progress.ratio),
             const SizedBox(height: 8),
             Text(
               '${progress.doneCount} / ${ProgressController.totalModules} modules · $percent %',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.72)),
             ),
           ],
         ),
@@ -376,6 +377,7 @@ class _ExamPlanCard extends StatelessWidget {
       final subtitle = left == null
           ? 'Choisis ta date pour générer un planning'
           : 'Voir le planning jour par jour';
+      final onCard = readableOn(AppTints.mint);
       return AppSurfaceCard(
         color: AppTints.mint,
         radius: 24,
@@ -383,18 +385,18 @@ class _ExamPlanCard extends StatelessWidget {
         onTap: StudyPlanPage.open,
         child: Row(
           children: [
-            Icon(Icons.event_available_rounded, color: theme.colorScheme.primary),
+            Icon(Icons.event_available_rounded, color: onCard),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  Text(subtitle, style: theme.textTheme.bodySmall),
+                  Text(title, style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
+                  Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82))),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded),
+            Icon(Icons.chevron_right_rounded, color: onCard),
           ],
         ),
       );

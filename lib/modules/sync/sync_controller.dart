@@ -16,8 +16,16 @@ class SyncController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    final url = (dotenv.env['GOOGLE_SHEETS_WEBAPP_URL'] ?? '').trim();
-    final key = (dotenv.env['GOOGLE_SHEETS_API_KEY'] ?? '').trim();
+    String envValue(String key) {
+      try {
+        return (dotenv.env[key] ?? '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    final url = envValue('GOOGLE_SHEETS_WEBAPP_URL');
+    final key = envValue('GOOGLE_SHEETS_API_KEY');
     isConnected.value = url.isNotEmpty && key.isNotEmpty;
     GoogleSheetsSyncService.instance.setConfig(
       isConnected.value ? GoogleSheetsSyncConfig(webAppUrl: url, apiKey: key) : null,

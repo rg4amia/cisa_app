@@ -292,6 +292,7 @@ class _StepPage extends StatelessWidget {
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       height: 1.2,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -690,7 +691,7 @@ class _Hero extends StatelessWidget {
                           child: Icon(
                             Icons.check_circle_outline_rounded,
                             size: 18,
-                            color: theme.colorScheme.primary,
+                            color: readableOn(domain.color),
                           ),
                         ),
                         const SizedBox(width: 10),

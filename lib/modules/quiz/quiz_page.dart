@@ -56,34 +56,40 @@ class QuizPage extends StatelessWidget {
               radius: 28,
               padding: const EdgeInsets.all(20),
               onTap: () => _startExam(context),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              child: Builder(
+                builder: (context) {
+                  final onCard = readableOn(AppTints.blue);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Text('Examen blanc complet', style: theme.textTheme.titleLarge)),
-                      Icon(Icons.timer_rounded, size: 32, color: theme.colorScheme.primary),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '150 questions en 4 h, réparties selon le poids des 4 domaines du cours. Score estimé sur 200-800.',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      _Chip(
-                        exam == null ? 'Pas encore tenté' : 'Meilleur : ${exam.best} %',
-                        icon: Icons.emoji_events_outlined,
+                      Row(
+                        children: [
+                          Expanded(child: Text('Examen blanc complet', style: theme.textTheme.titleLarge?.copyWith(color: onCard))),
+                          Icon(Icons.timer_rounded, size: 32, color: onCard),
+                        ],
                       ),
-                      if (exam != null) ...[
-                        const SizedBox(width: 8),
-                        _Chip('${exam.attempts} essai${exam.attempts > 1 ? 's' : ''}'),
-                      ],
+                      const SizedBox(height: 4),
+                      Text(
+                        '150 questions en 4 h, réparties selon le poids des 4 domaines du cours. Score estimé sur 200-800.',
+                        style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          _Chip(
+                            exam == null ? 'Pas encore tenté' : 'Meilleur : ${exam.best} %',
+                            icon: Icons.emoji_events_outlined,
+                            foreground: onCard,
+                          ),
+                          if (exam != null) ...[
+                            const SizedBox(width: 8),
+                            _Chip('${exam.attempts} essai${exam.attempts > 1 ? 's' : ''}', foreground: onCard),
+                          ],
+                        ],
+                      ),
                     ],
-                  ),
-                ],
+                  );
+                },
               ),
             ),
           ),
@@ -101,16 +107,16 @@ class QuizPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_rounded, color: theme.colorScheme.primary),
+                  Icon(Icons.bolt_rounded, color: readableOn(AppTints.green)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Mini-examen', style: theme.textTheme.titleMedium),
+                        Text('Mini-examen', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.green))),
                         Text(
                           mock == null ? '20 questions, correction immédiate' : '20 questions · meilleur ${mock.best} %',
-                          style: theme.textTheme.bodySmall,
+                          style: theme.textTheme.bodySmall?.copyWith(color: readableOn(AppTints.green).withValues(alpha: 0.82)),
                         ),
                       ],
                     ),
@@ -139,22 +145,25 @@ class QuizPage extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(this.label, {this.icon});
+  const _Chip(this.label, {this.icon, this.foreground});
 
   final String label;
   final IconData? icon;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bg = theme.colorScheme.surfaceContainerHighest;
+    final onBg = foreground ?? readableOn(bg);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: bg.withValues(alpha: 0.88), borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: theme.colorScheme.primary), const SizedBox(width: 6)],
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+          if (icon != null) ...[Icon(icon, size: 16, color: onBg), const SizedBox(width: 6)],
+          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: onBg)),
         ],
       ),
     );
@@ -193,10 +202,10 @@ class _DomainBlock extends StatelessWidget {
                       children: [
                         Text(
                           domain.weight == null ? domain.short : '${domain.short} · ${domain.weight}',
-                          style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.6),
+                          style: theme.textTheme.labelMedium?.copyWith(color: readableOn(domain.color), letterSpacing: 0.6),
                         ),
                         const SizedBox(height: 2),
-                        Text(domain.name, style: theme.textTheme.titleMedium?.copyWith(height: 1.25)),
+                        Text(domain.name, style: theme.textTheme.titleMedium?.copyWith(height: 1.25, color: readableOn(domain.color))),
                       ],
                     ),
                   ),
@@ -204,8 +213,8 @@ class _DomainBlock extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(score == null ? '—' : '$score %', style: theme.textTheme.headlineMedium),
-                      Text('note', style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+                      Text(score == null ? '—' : '$score %', style: theme.textTheme.headlineMedium?.copyWith(color: readableOn(domain.color))),
+                      Text('note', style: theme.textTheme.labelMedium?.copyWith(color: readableOn(domain.color))),
                     ],
                   ),
                 ],
@@ -273,7 +282,7 @@ class _ModuleQuizRow extends StatelessWidget {
                   height: 36,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
-                  child: Text('$module', style: theme.textTheme.titleMedium),
+                  child: Text('$module', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(domain.color))),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -335,12 +344,12 @@ class _QuizAction extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431))), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               if (r == null)
-                Icon(Icons.play_arrow_rounded, size: 18, color: theme.colorScheme.primary)
+                Icon(Icons.play_arrow_rounded, size: 18, color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431)))
               else
-                Text('${r.best} %', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                Text('${r.best} %', style: theme.textTheme.labelLarge?.copyWith(color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431)))),
             ],
           ),
         ),
