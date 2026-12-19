@@ -455,6 +455,25 @@ class AppChoiceButton extends StatelessWidget {
   }
 }
 
+/// Logo de l'application (PNG transparent).
+class CisaLogo extends StatelessWidget {
+  const CisaLogo({super.key, this.size = 72});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/images/logo.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      semanticLabel: 'Logo My Cisa',
+    );
+  }
+}
+
 /// Rounded progress bar with a label, e.g. "3 / 24 modules".
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.height = 10});

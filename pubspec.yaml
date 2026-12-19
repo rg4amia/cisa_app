@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/images/
     - assets/modules/
     - assets/qcm/
     - assets/eval/

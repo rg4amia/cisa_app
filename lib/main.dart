@@ -1,4 +1,3 @@
-import 'package:app_links/app_links.dart';
 import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:flutter/material.dart';
@@ -7,11 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'app/app.dart';
 import 'modules/modules/cisa_module_repository.dart';
 import 'services/clerk_config.dart';
-
-const _clerkRedirectScheme = 'cisaform';
-const _clerkRedirectHost = 'auth';
-const _clerkOauthPath = '/oauth';
-const _clerkEmailLinkPath = '/email-link';
+import 'services/clerk_deep_link.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +18,15 @@ Future<void> main() async {
   await CisaModuleRepository.create();
 
   final key = clerkPublishableKey;
-  final appLinks = AppLinks();
+
+  ClerkDeepLinks? deepLinks;
+  if (key.isNotEmpty) {
+    try {
+      deepLinks = await ClerkDeepLinks.start();
+    } catch (error) {
+      debugPrint('[Clerk] deep link setup error: $error');
+    }
+  }
 
   runApp(
     key.isEmpty
@@ -35,7 +38,7 @@ Future<void> main() async {
               // quand clerk-telemetry.com est injoignable.
               telemetryPeriod: Duration.zero,
               redirectionGenerator: _generateClerkRedirectUri,
-              deepLinkStream: appLinks.uriLinkStream.map(_handleClerkDeepLink),
+              deepLinkStream: deepLinks?.stream,
             ),
             child: const CisaApp(),
           ),
@@ -45,27 +48,17 @@ Future<void> main() async {
 Uri? _generateClerkRedirectUri(BuildContext context, clerk.Strategy strategy) {
   if (strategy.isOauth) {
     return Uri(
-      scheme: _clerkRedirectScheme,
-      host: _clerkRedirectHost,
-      path: _clerkOauthPath,
+      scheme: clerkRedirectScheme,
+      host: clerkRedirectHost,
+      path: clerkOauthPath,
     );
   }
   if (strategy.isEmailLink) {
     return Uri(
-      scheme: _clerkRedirectScheme,
-      host: _clerkRedirectHost,
-      path: _clerkEmailLinkPath,
+      scheme: clerkRedirectScheme,
+      host: clerkRedirectHost,
+      path: clerkEmailLinkPath,
     );
-  }
-  return null;
-}
-
-Uri? _handleClerkDeepLink(Uri uri) {
-  debugPrint('[Clerk] deep link reçu: $uri');
-  if (uri.scheme == _clerkRedirectScheme &&
-      uri.host == _clerkRedirectHost &&
-      (uri.path == _clerkOauthPath || uri.path == _clerkEmailLinkPath)) {
-    return uri;
   }
   return null;
 }

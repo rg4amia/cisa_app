@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../services/clerk_config.dart';
+import '../../services/clerk_deep_link.dart';
 import '../../widgets/app_components.dart';
 import '../home/home_binding.dart';
 import '../home/home_page.dart';
@@ -36,104 +39,64 @@ class LoginPage extends StatelessWidget {
             _navigated = true;
             WidgetsBinding.instance.addPostFrameCallback((_) => skip());
           }
-          return Scaffold(body: Container());
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         },
         signedOutBuilder: (context, auth) => Scaffold(
           body: SafeArea(
             child: AppGridBackground(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(
-                          Icons.school_rounded,
-                          size: 48,
-                          color: theme.colorScheme.primary,
+                        FadeSlideIn(
+                          child: Column(
+                            children: [
+                              const CisaLogo(size: 92),
+                              const SizedBox(height: 18),
+                              Text(
+                                'My Cisa',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineLarge,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Prépare ta certification CISA, un petit pas chaque jour.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 80),
+                          child: clerkEnabled ? const _SignInCard() : const _UnavailableCard(),
                         ),
                         const SizedBox(height: 16),
-                        Text(
-                          'Bienvenue',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Connecte-toi pour sauvegarder ta progression et la retrouver sur tous tes appareils.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 24),
-                        if (!clerkEnabled)
-                          const _InfoCard(
-                            title: 'Connexion indisponible',
-                            message:
-                                'Tu peux utiliser l’application sans compte pour le moment.',
-                          )
-                        else
-                          AppSurfaceCard(
-                            radius: 28,
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _ProviderButton(
-                                  label: 'Continuer avec Google',
-                                  icon: Icons.g_mobiledata_rounded,
-                                  color: const Color(0xFF1A73E8),
-                                  onPressed: () =>
-                                      ClerkAuth.of(
-                                        context,
-                                        listen: false,
-                                      ).ssoSignIn(
-                                        context,
-                                        clerk.Strategy.oauthGoogle,
-                                      ),
-                                ),
-                                const SizedBox(height: 10),
-                                _ProviderButton(
-                                  label: 'Continuer avec Apple',
-                                  icon: Icons.apple_rounded,
-                                  color: const Color(0xFF111111),
-                                  onPressed: () =>
-                                      ClerkAuth.of(
-                                        context,
-                                        listen: false,
-                                      ).ssoSignIn(
-                                        context,
-                                        clerk.Strategy.oauthApple,
-                                      ),
-                                ),
-                                const SizedBox(height: 10),
-                                _ProviderButton(
-                                  label: 'Continuer avec GitHub',
-                                  icon: Icons.code_rounded,
-                                  color: const Color(0xFF24292F),
-                                  onPressed: () =>
-                                      ClerkAuth.of(
-                                        context,
-                                        listen: false,
-                                      ).ssoSignIn(
-                                        context,
-                                        clerk.Strategy.oauthGithub,
-                                      ),
-                                ),
-                              ],
-                            ),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 160),
+                          child: Column(
+                            children: [
+                              TextButton.icon(
+                                onPressed: skip,
+                                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                                label: const Text('Continuer sans compte'),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Ta progression reste sur cet appareil jusqu’à ta connexion.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: skip,
-                          child: const Text('Se connecter une autre fois'),
-                        ),
-                        Text(
-                          'Ta progression restera sur cet appareil jusqu’à ta connexion.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall,
                         ),
                       ],
                     ),
@@ -148,8 +111,182 @@ class LoginPage extends StatelessWidget {
   }
 }
 
-/// Au retour du navigateur (OAuth), recharge le client Clerk et finalise
-/// l'éventuel transfert sign-up/sign-in si le deep link ne l'a pas fait.
+class _SignInCard extends StatefulWidget {
+  const _SignInCard();
+
+  @override
+  State<_SignInCard> createState() => _SignInCardState();
+}
+
+class _SignInCardState extends State<_SignInCard> {
+  String? _pendingLabel;
+  String? _error;
+
+  Future<void> _signIn(clerk.Strategy strategy, String label) async {
+    if (_pendingLabel != null) return;
+    setState(() {
+      _pendingLabel = label;
+      _error = null;
+    });
+    try {
+      final auth = ClerkAuth.of(context, listen: false);
+      await auth.ssoSignIn(
+        context,
+        strategy,
+        onError: (error) {
+          if (!mounted) return;
+          setState(() {
+            _error = 'Connexion impossible : ${error.toString()}';
+            _pendingLabel = null;
+          });
+        },
+      );
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = 'Connexion impossible : $error';
+          _pendingLabel = null;
+        });
+      }
+    } finally {
+      if (mounted && _pendingLabel != null) {
+        setState(() => _pendingLabel = null);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final busy = _pendingLabel != null;
+    return AppSurfaceCard(
+      radius: 30,
+      padding: const EdgeInsets.all(20),
+      color: theme.colorScheme.surface,
+      borderColor: theme.colorScheme.outline,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Connexion', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            'Choisis un fournisseur pour retrouver ta progression partout.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 18),
+          _ProviderButton(
+            label: 'Continuer avec Google',
+            icon: Icons.g_mobiledata_rounded,
+            brandColor: const Color(0xFF1A73E8),
+            loading: _pendingLabel == 'Google',
+            onPressed: busy ? null : () => _signIn(clerk.Strategy.oauthGoogle, 'Google'),
+          ),
+          const SizedBox(height: 10),
+          _ProviderButton(
+            label: 'Continuer avec Apple',
+            icon: Icons.apple_rounded,
+            brandColor: const Color(0xFF111111),
+            loading: _pendingLabel == 'Apple',
+            onPressed: busy ? null : () => _signIn(clerk.Strategy.oauthApple, 'Apple'),
+          ),
+          const SizedBox(height: 10),
+          _ProviderButton(
+            label: 'Continuer avec GitHub',
+            icon: Icons.code_rounded,
+            brandColor: const Color(0xFF24292F),
+            loading: _pendingLabel == 'GitHub',
+            onPressed: busy ? null : () => _signIn(clerk.Strategy.oauthGithub, 'GitHub'),
+          ),
+          if (busy) ...[
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Ouverture du navigateur $_pendingLabel…',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ],
+          if (_error case final error?) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.error.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: theme.colorScheme.error.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.error_outline_rounded, size: 20, color: theme.colorScheme.error),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      error,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: Divider(color: theme.colorScheme.outline)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text('Sécurisé par Clerk', style: theme.textTheme.labelMedium),
+              ),
+              Expanded(child: Divider(color: theme.colorScheme.outline)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnavailableCard extends StatelessWidget {
+  const _UnavailableCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppSurfaceCard(
+      radius: 30,
+      padding: const EdgeInsets.all(18),
+      color: AppTints.mint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Connexion indisponible', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(
+            'Tu peux utiliser l’application sans compte pour le moment.',
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Au retour du navigateur (OAuth), finalise la session Clerk si le lien
+/// n'a pas déjà créé la session.
 class _ResumeRefresher extends StatefulWidget {
   const _ResumeRefresher({required this.child});
 
@@ -161,14 +298,24 @@ class _ResumeRefresher extends StatefulWidget {
 
 class _ResumeRefresherState extends State<_ResumeRefresher>
     with WidgetsBindingObserver {
+  StreamSubscription<Uri>? _linkSub;
+  Timer? _linkTimer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _linkSub = ClerkDeepLinks.instance?.links.listen((_) {
+      // Laisse le SDK traiter le lien, puis vérifie que la session existe.
+      _linkTimer?.cancel();
+      _linkTimer = Timer(const Duration(milliseconds: 500), _sync);
+    });
   }
 
   @override
   void dispose() {
+    _linkTimer?.cancel();
+    _linkSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -176,24 +323,18 @@ class _ResumeRefresherState extends State<_ResumeRefresher>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || !clerkEnabled) return;
-    _sync();
+    _linkTimer?.cancel();
+    _linkTimer = Timer(const Duration(milliseconds: 500), _sync);
   }
 
   Future<void> _sync() async {
+    if (!mounted || !clerkEnabled) return;
     try {
       final auth = ClerkAuth.of(context, listen: false);
       if (auth.user != null) return;
-      // Laisse le deep link se traiter d'abord.
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      if (!mounted || auth.user != null) return;
-      await auth.refreshClient();
-      debugPrint(
-        '[Clerk] resume: user=${auth.user != null} '
-        'signIn=${auth.signIn?.status} signUp=${auth.signUp?.status}',
-      );
-      if (auth.user == null) await auth.transfer();
-    } catch (e) {
-      debugPrint('[Clerk] resume sync error: $e');
+      await completeClerkSignIn(auth);
+    } catch (error) {
+      debugPrint('[Clerk] resume sync error: $error');
     }
   }
 
@@ -205,60 +346,74 @@ class _ProviderButton extends StatelessWidget {
   const _ProviderButton({
     required this.label,
     required this.icon,
-    required this.color,
+    required this.brandColor,
     required this.onPressed,
+    this.loading = false,
   });
 
   final String label;
   final IconData icon;
-  final Color color;
-  final Future<void> Function() onPressed;
+  final Color brandColor;
+  final VoidCallback? onPressed;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final background = isDark ? theme.colorScheme.surfaceContainerHighest : Colors.white;
+    final border = theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.6 : 0.9);
+
     return SizedBox(
-      height: 48,
-      child: OutlinedButton.icon(
+      height: 54,
+      child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          side: BorderSide(color: color.withValues(alpha: 0.35)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          backgroundColor: background,
+          foregroundColor: theme.colorScheme.onSurface,
+          disabledBackgroundColor: background.withValues(alpha: 0.6),
+          side: BorderSide(color: border, width: 1.2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
         onPressed: onPressed,
-        icon: Icon(icon, size: 20),
-        label: Text(
-          label,
-          style: theme.textTheme.labelLarge?.copyWith(color: Colors.white),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: brandColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 22, color: Colors.white),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (loading)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: theme.colorScheme.primary,
+                ),
+              )
+            else
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, required this.message});
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppSurfaceCard(
-      radius: 28,
-      padding: const EdgeInsets.all(18),
-      color: AppTints.mint,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(message, style: theme.textTheme.bodyMedium),
-        ],
       ),
     );
   }

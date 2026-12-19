@@ -149,11 +149,27 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_greeting(), style: theme.textTheme.headlineLarge),
-        const SizedBox(height: 8),
-        Text(
-          'Un petit pas chaque jour, c’est ça qui fait réussir.',
-          style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const CisaLogo(size: 48),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_greeting(), style: theme.textTheme.headlineLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Un petit pas chaque jour, c’est ça qui fait réussir.',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
         Obx(() {
