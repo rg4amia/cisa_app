@@ -1,6 +1,6 @@
 {
-    "name": "CISA FORM",
-    "short_name": "CISA FORM",
+    "name": "My Cisa",
+    "short_name": "My Cisa",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#111827",

@@ -20,7 +20,7 @@ class CisaApp extends StatelessWidget {
     return Obx(
       () => GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'CISA FORM',
+        title: 'My Cisa',
         theme: withFont(AppTheme.light, settings.fontFamily.value),
         darkTheme: withFont(AppTheme.dark, settings.fontFamily.value),
         themeMode: settings.themeMode.value,
