@@ -24,96 +24,106 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (clerkEnabled && ClerkAuth.of(context).isSignedIn) {
-      // Connecté : on passe à l'accueil.
-      WidgetsBinding.instance.addPostFrameCallback((_) => skip());
-    }
-    return Scaffold(
-      body: SafeArea(
-        child: AppGridBackground(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Icon(
-                      Icons.school_rounded,
-                      size: 48,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Bienvenue',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Connecte-toi pour sauvegarder ta progression et la retrouver sur tous tes appareils.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    if (!clerkEnabled)
-                      const _InfoCard(
-                        title: 'Connexion indisponible',
-                        message:
-                            'Tu peux utiliser l’application sans compte pour le moment.',
-                      )
-                    else
-                      AppSurfaceCard(
-                        radius: 28,
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _ProviderButton(
-                              label: 'Continuer avec Google',
-                              icon: Icons.g_mobiledata_rounded,
-                              color: const Color(0xFF1A73E8),
-                              onPressed: () => ClerkAuth.of(
-                                context,
-                                listen: false,
-                              ).ssoSignIn(context, clerk.Strategy.oauthGoogle),
-                            ),
-                            const SizedBox(height: 10),
-                            _ProviderButton(
-                              label: 'Continuer avec Apple',
-                              icon: Icons.apple_rounded,
-                              color: const Color(0xFF111111),
-                              onPressed: () => ClerkAuth.of(
-                                context,
-                                listen: false,
-                              ).ssoSignIn(context, clerk.Strategy.oauthApple),
-                            ),
-                            const SizedBox(height: 10),
-                            _ProviderButton(
-                              label: 'Continuer avec GitHub',
-                              icon: Icons.code_rounded,
-                              color: const Color(0xFF24292F),
-                              onPressed: () => ClerkAuth.of(
-                                context,
-                                listen: false,
-                              ).ssoSignIn(context, clerk.Strategy.oauthGithub),
-                            ),
-                          ],
-                        ),
+    return ClerkAuthBuilder(
+      signedInBuilder: (context, auth) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => skip());
+        return Scaffold(body: Container());
+      },
+      signedOutBuilder: (context, auth) => Scaffold(
+        body: SafeArea(
+          child: AppGridBackground(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        Icons.school_rounded,
+                        size: 48,
+                        color: theme.colorScheme.primary,
                       ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: skip,
-                      child: const Text('Se connecter une autre fois'),
-                    ),
-                    Text(
-                      'Ta progression restera sur cet appareil jusqu’à ta connexion.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(
+                        'Bienvenue',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Connecte-toi pour sauvegarder ta progression et la retrouver sur tous tes appareils.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 24),
+                      if (!clerkEnabled)
+                        const _InfoCard(
+                          title: 'Connexion indisponible',
+                          message:
+                              'Tu peux utiliser l’application sans compte pour le moment.',
+                        )
+                      else
+                        AppSurfaceCard(
+                          radius: 28,
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _ProviderButton(
+                                label: 'Continuer avec Google',
+                                icon: Icons.g_mobiledata_rounded,
+                                color: const Color(0xFF1A73E8),
+                                onPressed: () =>
+                                    ClerkAuth.of(
+                                      context,
+                                      listen: false,
+                                    ).ssoSignIn(
+                                      context,
+                                      clerk.Strategy.oauthGoogle,
+                                    ),
+                              ),
+                              const SizedBox(height: 10),
+                              _ProviderButton(
+                                label: 'Continuer avec Apple',
+                                icon: Icons.apple_rounded,
+                                color: const Color(0xFF111111),
+                                onPressed: () => ClerkAuth.of(
+                                  context,
+                                  listen: false,
+                                ).ssoSignIn(context, clerk.Strategy.oauthApple),
+                              ),
+                              const SizedBox(height: 10),
+                              _ProviderButton(
+                                label: 'Continuer avec GitHub',
+                                icon: Icons.code_rounded,
+                                color: const Color(0xFF24292F),
+                                onPressed: () =>
+                                    ClerkAuth.of(
+                                      context,
+                                      listen: false,
+                                    ).ssoSignIn(
+                                      context,
+                                      clerk.Strategy.oauthGithub,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: skip,
+                        child: const Text('Se connecter une autre fois'),
+                      ),
+                      Text(
+                        'Ta progression restera sur cet appareil jusqu’à ta connexion.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

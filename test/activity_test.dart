@@ -1,4 +1,4 @@
-import 'package:cisa_app/modules/activity/activity_controller.dart';
+import 'package:my_cisa/modules/activity/activity_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

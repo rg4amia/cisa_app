@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:cisa_app/app/app.dart';
+import 'package:my_cisa/app/app.dart';
 
 void main() {
   testWidgets('l app affiche le tableau de bord CISA', (tester) async {

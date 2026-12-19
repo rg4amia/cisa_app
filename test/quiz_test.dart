@@ -1,5 +1,5 @@
-import 'package:cisa_app/modules/modules/cisa_domains.dart';
-import 'package:cisa_app/modules/quiz/quiz_controller.dart';
+import 'package:my_cisa/modules/modules/cisa_domains.dart';
+import 'package:my_cisa/modules/quiz/quiz_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

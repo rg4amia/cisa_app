@@ -1,4 +1,4 @@
-package com.example.cisa_app
+package com.mycisa.app
 
 import io.flutter.embedding.android.FlutterActivity
 

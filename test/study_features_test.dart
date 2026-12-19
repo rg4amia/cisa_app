@@ -1,14 +1,14 @@
 import 'dart:math';
 
-import 'package:cisa_app/modules/exam/mock_exam.dart';
-import 'package:cisa_app/modules/flashcards/flashcard.dart';
-import 'package:cisa_app/modules/modules/cisa_modules.dart';
-import 'package:cisa_app/modules/modules/module_annotations.dart';
-import 'package:cisa_app/modules/quiz/quiz_models.dart';
-import 'package:cisa_app/modules/plan/study_plan.dart';
-import 'package:cisa_app/modules/quiz/quiz_controller.dart';
-import 'package:cisa_app/modules/quiz/weak_points_card.dart';
-import 'package:cisa_app/modules/revision/srs_controller.dart';
+import 'package:my_cisa/modules/exam/mock_exam.dart';
+import 'package:my_cisa/modules/flashcards/flashcard.dart';
+import 'package:my_cisa/modules/modules/cisa_modules.dart';
+import 'package:my_cisa/modules/modules/module_annotations.dart';
+import 'package:my_cisa/modules/quiz/quiz_models.dart';
+import 'package:my_cisa/modules/plan/study_plan.dart';
+import 'package:my_cisa/modules/quiz/quiz_controller.dart';
+import 'package:my_cisa/modules/quiz/weak_points_card.dart';
+import 'package:my_cisa/modules/revision/srs_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
