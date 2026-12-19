@@ -302,7 +302,7 @@ class _ModulesPageState extends State<ModulesPage> {
                                 Text(
                                   'Semaine ${module.week} · Module ${module.module}',
                                   style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.primary,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -409,19 +409,19 @@ class _MiniTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bg = filled ? AppTints.green : (highlighted ? AppTints.blue : theme.colorScheme.surface);
+    final onBg = readableOn(bg);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: filled
-            ? AppTints.green
-            : (highlighted ? AppTints.blue : theme.colorScheme.surface),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: theme.textTheme.labelMedium?.copyWith(
           fontSize: 11.5,
-          color: theme.colorScheme.primary,
+          color: onBg,
         ),
       ),
     );

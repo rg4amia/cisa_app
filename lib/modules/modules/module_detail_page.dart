@@ -276,13 +276,13 @@ class _StepPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                    color: theme.colorScheme.surfaceContainerHighest,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     step.icon,
                     size: 20,
-                    color: theme.colorScheme.primary,
+                    color: readableOn(theme.colorScheme.surface),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -391,7 +391,7 @@ class _Finish extends StatelessWidget {
         Icon(
           Icons.emoji_events_rounded,
           size: 44,
-          color: theme.colorScheme.primary,
+          color: readableOn(theme.colorScheme.surface),
         ),
         const SizedBox(height: 12),
         Text(
@@ -774,23 +774,25 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bg = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.88);
+    final onBg = readableOn(theme.colorScheme.surfaceContainerHighest);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.65),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: theme.colorScheme.primary),
+            Icon(icon, size: 16, color: onBg),
             const SizedBox(width: 6),
           ],
           Text(
             label,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.primary,
+              color: onBg,
             ),
           ),
         ],
