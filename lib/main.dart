@@ -37,6 +37,10 @@ Future<void> main() async {
               // Télémétrie Clerk (dev) inutile; évite l'exception non gérée
               // quand clerk-telemetry.com est injoignable.
               telemetryPeriod: Duration.zero,
+              // L'app n'appelle pas l'API Clerk avec un jeton de session :
+              // sans ce polling, une session révoquée en cache ne bloque
+              // plus l'initialisation au démarrage.
+              sessionTokenPolling: false,
               redirectionGenerator: _generateClerkRedirectUri,
               deepLinkStream: deepLinks?.stream,
             ),

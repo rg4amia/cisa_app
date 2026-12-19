@@ -32,7 +32,14 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return _ResumeRefresher(
-      child: ClerkAuthBuilder(
+      child: ClerkErrorListener(
+        handler: (context, error) async {
+          debugPrint('[Clerk] erreur: ${error.message}');
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(error.message)),
+          );
+        },
+        child: ClerkAuthBuilder(
         signedInBuilder: (context, auth) {
           // Une seule navigation, même si le builder est rappelé plusieurs fois.
           if (!_navigated) {
@@ -41,6 +48,7 @@ class LoginPage extends StatelessWidget {
           }
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         },
+        signingUpBuilder: (context, auth) => _SignUpView(auth: auth),
         signedOutBuilder: (context, auth) => Scaffold(
           body: SafeArea(
             child: AppGridBackground(
@@ -101,6 +109,70 @@ class LoginPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      ),
+    );
+  }
+}
+
+/// Suite de la création de compte après OAuth : si l'instance Clerk demande
+/// des champs supplémentaires (nom d'utilisateur, téléphone…), le SDK les
+/// collecte ici puis crée la session.
+class _SignUpView extends StatelessWidget {
+  const _SignUpView({required this.auth});
+
+  final ClerkAuthState auth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: AppGridBackground(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: CisaLogo(size: 72)),
+                    const SizedBox(height: 16),
+                    AppSurfaceCard(
+                      radius: 30,
+                      padding: const EdgeInsets.all(20),
+                      color: theme.colorScheme.surface,
+                      borderColor: theme.colorScheme.outline,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Terminer la création du compte',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Complète les informations demandées par Clerk pour activer ta session.',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 16),
+                          const ClerkAuthentication(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => auth.resetClient(),
+                      child: const Text('Annuler et revenir à la connexion'),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -310,6 +382,12 @@ class _ResumeRefresherState extends State<_ResumeRefresher>
       _linkTimer?.cancel();
       _linkTimer = Timer(const Duration(milliseconds: 500), _sync);
     });
+    // Démarrage à froid : le lien a été reçu avant l'ouverture de la page,
+    // donc le flux broadcast ne le rejouera pas.
+    if (clerkEnabled && ClerkDeepLinks.instance?.latest != null) {
+      _linkTimer?.cancel();
+      _linkTimer = Timer(const Duration(milliseconds: 500), _sync);
+    }
   }
 
   @override

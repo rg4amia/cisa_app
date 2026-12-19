@@ -84,34 +84,33 @@ class ClerkDeepLinks {
   }
 }
 
-/// Finalise la connexion Clerk après le retour du navigateur OAuth :
-/// complète le sign-in (nonce), transfère sign-in/sign-up si besoin, puis
-/// recharge le client pour récupérer la session créée côté serveur.
-Future<void> completeClerkSignIn(ClerkAuthState auth, {Uri? link}) async {
+/// Finalise la connexion Clerk après le retour du navigateur OAuth.
+///
+/// L'échange du `rotating_token_nonce` est fait par le SDK quand il reçoit le
+/// lien (flux `deepLinkStream`). On attend donc qu'il finisse avant toute
+/// autre requête : un `refreshClient` concurrent peut écraser le client
+/// authentifié par un client sans session (course connue du SDK).
+/// Ensuite on transfère sign-in → sign-up si besoin, puis on recharge le
+/// client en dernier recours.
+Future<void> completeClerkSignIn(ClerkAuthState auth) async {
   if (auth.user != null) return;
 
-  final pending = link ?? ClerkDeepLinks.instance?.latest;
-  if (pending != null) {
-    final verification = auth.signIn?.verification;
-    if (verification != null &&
-        verification.status.isVerified == false &&
-        verification.strategy.isSSO) {
-      try {
-        await auth.parseDeepLink(pending);
-      } catch (error) {
-        debugPrint('[Clerk] parseDeepLink error: $error');
-      }
-    }
+  // Laisse le SDK terminer l'échange du nonce sans requête concurrente.
+  for (var i = 0; i < 16 && auth.user == null && _awaitingOAuth(auth); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
   }
 
   // Un nouveau compte passe par un transfert sign-in → sign-up, et un
-  // redémarrage à froid a besoin d'un rechargement du client. On réessaie
-  // quelques fois car l'état serveur peut arriver avec un peu de retard.
-  for (var attempt = 0; attempt < 3 && auth.user == null; attempt++) {
+  // redémarrage à froid peut avoir besoin d'un rechargement du client.
+  for (var attempt = 0; attempt < 2 && auth.user == null; attempt++) {
     try {
-      if (_needsTransfer(auth)) await auth.transfer();
-      if (auth.user == null) await auth.refreshClient();
-      if (auth.user == null && _needsTransfer(auth)) await auth.transfer();
+      if (_needsTransfer(auth)) {
+        await auth.transfer();
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+      if (auth.user == null && !_awaitingOAuth(auth)) {
+        await auth.refreshClient();
+      }
     } catch (error) {
       debugPrint('[Clerk] session completion error: $error');
     }
@@ -124,6 +123,13 @@ Future<void> completeClerkSignIn(ClerkAuthState auth, {Uri? link}) async {
     '[Clerk] session: user=${auth.user != null} '
     'signIn=${auth.signIn?.status} signUp=${auth.signUp?.status}',
   );
+}
+
+bool _awaitingOAuth(ClerkAuthState auth) {
+  final verification = auth.signIn?.verification;
+  return verification != null &&
+      verification.status.isVerified == false &&
+      verification.strategy.isSSO;
 }
 
 bool _needsTransfer(ClerkAuthState auth) =>
