@@ -12,6 +12,7 @@ import '../revision/srs_controller.dart';
 import '../activity/activity_controller.dart';
 import 'module_shortcuts.dart';
 import '../modules/modules_page.dart';
+import '../search/module_search_page.dart';
 import '../quiz/quiz_page.dart';
 import '../revision/revision_page.dart';
 import '../settings/settings_page.dart';
@@ -316,6 +317,32 @@ class _QuickActions extends StatelessWidget {
                   height: 120,
                 );
               }),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: AppTile(
+                onTap: ModuleSearchPage.open,
+                title: 'Recherche',
+                subtitle: 'Modules, tags et notes',
+                icon: Icons.manage_search_rounded,
+                color: AppTints.blue,
+                height: 120,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppTile(
+                onTap: () => controller.openModules(),
+                title: 'Tous les modules',
+                subtitle: 'Parcourir la liste',
+                icon: Icons.view_list_rounded,
+                color: AppTints.green,
+                height: 120,
+              ),
             ),
           ],
         ),

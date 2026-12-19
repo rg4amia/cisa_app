@@ -4,7 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../modules/home/home_binding.dart';
 import '../modules/home/home_page.dart';
+import '../modules/auth/login_page.dart';
 import '../modules/settings/settings_controller.dart';
+import '../services/clerk_config.dart';
 import '../theme/app_theme.dart';
 
 class CisaApp extends StatelessWidget {
@@ -18,7 +20,7 @@ class CisaApp extends StatelessWidget {
     return Obx(
       () => GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'CISA App',
+        title: 'CISA FORM',
         theme: withFont(AppTheme.light, settings.fontFamily.value),
         darkTheme: withFont(AppTheme.dark, settings.fontFamily.value),
         themeMode: settings.themeMode.value,
@@ -28,8 +30,8 @@ class CisaApp extends StatelessWidget {
           ),
           child: _AppVectorBackground(child: child!),
         ),
-        home: const HomePage(),
-        initialBinding: HomeBinding(),
+        home: clerkEnabled ? const LoginPage() : const HomePage(),
+        initialBinding: clerkEnabled ? null : HomeBinding(),
       ),
     );
   }

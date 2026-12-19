@@ -6,6 +6,7 @@ import '../../widgets/app_components.dart';
 import '../home/home_controller.dart';
 import '../progress/progress_controller.dart';
 import '../quiz/quiz_controller.dart';
+import '../search/module_search_page.dart';
 import 'cisa_domains.dart';
 import 'cisa_modules.dart';
 import 'cisa_tags.dart';
@@ -47,10 +48,15 @@ class _ModulesPageState extends State<ModulesPage> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
         children: [
-          const AppPageHeader(
+          AppPageHeader(
             title: 'Modules CISA',
             subtitle:
                 '24 semaines pour préparer l’examen, domaine par domaine.',
+            trailing: TextButton.icon(
+              onPressed: ModuleSearchPage.open,
+              icon: const Icon(Icons.search_rounded),
+              label: const Text('Recherche'),
+            ),
           ),
           const SizedBox(height: 16),
           AppSurfaceCard(
