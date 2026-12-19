@@ -249,7 +249,7 @@ class _RevisionModuleCard extends StatelessWidget {
                     ),
                     child: Text(
                       '${module.module}',
-                      style: theme.textTheme.titleMedium,
+                      style: theme.textTheme.titleMedium?.copyWith(color: readableOn(domain.color)),
                     ),
                   ),
                   const SizedBox(width: 12),

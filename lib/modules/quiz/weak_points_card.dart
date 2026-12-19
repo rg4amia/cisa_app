@@ -33,13 +33,13 @@ class WeakPointsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Points faibles', style: theme.textTheme.titleLarge),
+          Text('Points faibles', style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface))),
           const SizedBox(height: 4),
           Text(
             hasData
                 ? 'Meilleur score moyen par domaine (QCM, évaluations).'
                 : 'Fais un QCM pour voir ton niveau par domaine.',
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
           ),
           const SizedBox(height: 12),
           Center(

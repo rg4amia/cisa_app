@@ -95,10 +95,18 @@ class SettingsPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.format_size_rounded, color: theme.colorScheme.primary),
+                    Icon(Icons.format_size_rounded, color: readableOn(theme.colorScheme.surface)),
                     const SizedBox(width: 14),
-                    Expanded(child: Text('Taille du texte', style: theme.textTheme.titleMedium)),
-                    Text('${(scale * 100).round()} %', style: theme.textTheme.labelLarge),
+                    Expanded(
+                      child: Text(
+                        'Taille du texte',
+                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                      ),
+                    ),
+                    Text(
+                      '${(scale * 100).round()} %',
+                      style: theme.textTheme.labelLarge?.copyWith(color: readableOn(AppTints.blue)),
+                    ),
                   ],
                 ),
                 Slider(
@@ -113,7 +121,7 @@ class SettingsPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Aperçu : la sécurité des systèmes d’information repose sur la confidentialité, l’intégrité et la disponibilité.',
-                  style: theme.textTheme.bodyLarge,
+                  style: theme.textTheme.bodyLarge?.copyWith(color: readableOn(theme.colorScheme.surface)),
                 ),
                 Align(
                   alignment: Alignment.centerRight,
@@ -130,17 +138,21 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             child: Row(
               children: [
-                Icon(Icons.schedule_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.schedule_rounded, color: readableOn(theme.colorScheme.surface)),
+
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Objectif de préparation', style: theme.textTheme.titleMedium),
+                      Text(
+                        'Objectif de préparation',
+                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                      ),
                       const SizedBox(height: 3),
                       Text(
                         'Une session courte et régulière aide à retenir les notions CISA.',
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
                       ),
                     ],
                   ),
@@ -158,15 +170,21 @@ class SettingsPage extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.sync_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.sync_rounded, color: readableOn(AppTints.blue)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Google Sheets', style: theme.textTheme.titleMedium),
+                      Text(
+                        'Google Sheets',
+                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.blue)),
+                      ),
                       const SizedBox(height: 4),
-                      const Text('Connexion à ton compte pour sauvegarder progression, tags et réglages.'),
+                      Text(
+                        'Connexion à ton compte pour sauvegarder progression, tags et réglages.',
+                        style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
+                      ),
                     ],
                   ),
                 ),
@@ -177,13 +195,17 @@ class SettingsPage extends StatelessWidget {
           AppSurfaceCard(
             color: AppTints.mint,
             padding: const EdgeInsets.all(18),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.offline_pin_rounded),
+                Icon(Icons.offline_pin_rounded, color: readableOn(AppTints.mint)),
                 SizedBox(width: 12),
-                Expanded(child: Text('Tes modules et QCM restent disponibles hors ligne.')),
-              ],
+                Expanded(
+                  child: Text(
+                    'Tes modules et QCM restent disponibles hors ligne.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.mint).withValues(alpha: 0.88)),
+                  ),
+                ),              ],
             ),
           ),
         ],

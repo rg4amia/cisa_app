@@ -44,9 +44,12 @@ class StreakCard extends StatelessWidget {
                     children: [
                       Text(
                         streak == 0 ? 'Pas de série' : '$streak jour${streak > 1 ? 's' : ''} d’affilée',
-                        style: theme.textTheme.titleLarge,
+                        style: theme.textTheme.titleLarge?.copyWith(color: readableOn(AppTints.blue)),
                       ),
-                      Text(message, style: theme.textTheme.bodySmall),
+                      Text(
+                        message,
+                        style: theme.textTheme.bodySmall?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
+                      ),
                     ],
                   ),
                 ),
@@ -68,7 +71,7 @@ class StreakCard extends StatelessWidget {
             Text(
               '7 derniers jours : ${a.weekAnswered} questions · ${a.weekMinutes} min'
               '${a.weekAccuracy == null ? '' : ' · ${a.weekAccuracy}% de réussite'}',
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
             ),
           ],
         ),
@@ -101,7 +104,10 @@ class WeeklySummaryCard extends StatelessWidget {
                 Icon(Icons.view_week_rounded, color: theme.colorScheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('Cette semaine', style: theme.textTheme.titleLarge),
+                  child: Text(
+                    'Cette semaine',
+                    style: theme.textTheme.titleLarge?.copyWith(color: readableOn(AppTints.blue)),
+                  ),
                 ),
                 const Icon(Icons.chevron_right_rounded),
               ],
@@ -144,9 +150,12 @@ class _WeekStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.titleLarge),
+          Text(value, style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface))),
           const SizedBox(height: 4),
-          Text(label, style: theme.textTheme.bodySmall),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
+          ),
         ],
       ),
     );
@@ -176,7 +185,7 @@ class _DayDot extends StatelessWidget {
           child: active ? Icon(Icons.check_rounded, size: 18, color: theme.colorScheme.onPrimary) : null,
         ),
         const SizedBox(height: 4),
-        Text(label, style: theme.textTheme.labelSmall),
+        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.78))),
       ],
     );
   }
@@ -246,8 +255,16 @@ class TodayChecklistCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Aujourd’hui', style: theme.textTheme.titleLarge)),
-                Text('$doneCount / ${items.length}', style: theme.textTheme.titleSmall),
+                Expanded(
+                  child: Text(
+                    'Aujourd’hui',
+                    style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                  ),
+                ),
+                Text(
+                  '$doneCount / ${items.length}',
+                  style: theme.textTheme.titleSmall?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                ),
                 IconButton(
                   tooltip: 'Objectifs',
                   onPressed: () => _goals(context, a),
@@ -264,7 +281,7 @@ class TodayChecklistCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 6, 6, 8),
                 child: Text('Journée validée, bravo 🎉 Repose-toi ou continue si tu en as envie.',
-                    style: theme.textTheme.bodyMedium),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),)
               ),
           ],
         ),
