@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Pastel tile colors taken from the reference design.
 class AppTints {
@@ -15,6 +16,28 @@ Color readableOn(Color background) {
   return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
       ? Colors.white
       : const Color(0xFF10294A);
+}
+
+/// Theme-aware color helpers: light pastel tints get a deep equivalent in dark mode.
+extension AppAdaptiveColors on BuildContext {
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// Adapts a light pastel color to the current brightness.
+  Color tint(Color pastel) {
+    if (!isDark) return pastel;
+    final hsl = HSLColor.fromColor(pastel);
+    return hsl
+        .withLightness((hsl.lightness * 0.26).clamp(0.0, 1.0))
+        .withSaturation((hsl.saturation * 0.55).clamp(0.0, 1.0))
+        .toColor();
+  }
+
+  /// Semantic success / error colors that stay readable in both modes.
+  Color get okLine => isDark ? const Color(0xFF5FD69A) : const Color(0xFF2E9E6B);
+  Color get okFill => isDark ? const Color(0xFF173A2B) : const Color(0xFFD5F0DD);
+  Color get koLine => isDark ? const Color(0xFFFF8E7C) : const Color(0xFFB3182D);
+  Color get koFill => isDark ? const Color(0xFF3E211D) : const Color(0xFFF8DAD3);
+  Color get alertLine => isDark ? const Color(0xFFF0B44C) : const Color(0xFFB97A12);
 }
 
 /// Faint square grid drawn behind every page.
@@ -188,9 +211,17 @@ class AppFloatingNavBar extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
-                child: GestureDetector(
+                child: Semantics(
+                  button: true,
+                  selected: i == index,
+                  label: items[i].label,
+                  excludeSemantics: true,
+                  child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(i),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onChanged(i);
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -214,6 +245,7 @@ class AppFloatingNavBar extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
           ],
@@ -286,18 +318,15 @@ class AppSurfaceCard extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(radius),
-            border: border == null ? null : Border.all(color: border, width: 1.4),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(radius),
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: border == null ? BorderSide.none : BorderSide(color: border, width: 1.4),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -490,7 +519,7 @@ class AppProgressBar extends StatelessWidget {
         value: value.clamp(0, 1),
         minHeight: height,
         color: theme.colorScheme.primary,
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.colorScheme.outline.withValues(alpha: 0.28),
       ),
     );
   }

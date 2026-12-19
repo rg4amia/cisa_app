@@ -133,15 +133,19 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
             ],
           ),
           const SizedBox(height: 24),
-          AppSurfaceCard(
-            color: AppTints.blue,
-            child: Text(
-              count == 0
-                  ? 'Aucune carte avec ces choix. Les annotations n’en donnent que si elles ont une note ou une étiquette.'
-                  : '$count carte${count > 1 ? 's' : ''} dans ce paquet.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
+          Builder(builder: (context) {
+            final card = context.tint(AppTints.blue);
+            final onCard = readableOn(card);
+            return AppSurfaceCard(
+              color: card,
+              child: Text(
+                count == 0
+                    ? 'Aucune carte avec ces choix. Les annotations n’en donnent que si elles ont une note ou une étiquette.'
+                    : '$count carte${count > 1 ? 's' : ''} dans ce paquet.',
+                style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.9)),
+              ),
+            );
+          }),
           const SizedBox(height: 16),
           FilledButton(onPressed: count == 0 ? null : () => _start(_cards()), child: const Text('Commencer')),
         ],
@@ -175,7 +179,7 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
                 duration: const Duration(milliseconds: 250),
                 child: AppSurfaceCard(
                   key: ValueKey('${c.id}-$_flipped'),
-                  color: _flipped ? AppTints.green : AppTints.blue,
+                  color: context.tint(_flipped ? AppTints.green : AppTints.blue),
                   radius: 28,
                   padding: const EdgeInsets.all(24),
                   child: SizedBox(

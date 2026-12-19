@@ -338,18 +338,20 @@ class _UnavailableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final card = context.tint(AppTints.mint);
+    final onCard = readableOn(card);
     return AppSurfaceCard(
       radius: 30,
       padding: const EdgeInsets.all(18),
-      color: AppTints.mint,
+      color: card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Connexion indisponible', style: theme.textTheme.titleLarge),
+          Text('Connexion indisponible', style: theme.textTheme.titleLarge?.copyWith(color: onCard)),
           const SizedBox(height: 8),
           Text(
             'Tu peux utiliser l’application sans compte pour le moment.',
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
           ),
         ],
       ),

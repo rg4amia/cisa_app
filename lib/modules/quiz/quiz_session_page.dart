@@ -7,10 +7,6 @@ import '../revision/srs_controller.dart';
 import 'quiz_controller.dart';
 import 'quiz_models.dart';
 
-const _okFill = Color(0xFFD5F0DD);
-const _okLine = Color(0xFF2E9E6B);
-const _koFill = Color(0xFFF8DAD3);
-
 /// One question at a time, instant correction with the justified answer.
 class QuizSessionPage extends StatefulWidget {
   const QuizSessionPage({
@@ -251,7 +247,7 @@ class _QuestionBody extends StatelessWidget {
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: ok ? _okFill : _koFill,
+                color: ok ? context.okFill : context.koFill,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -260,7 +256,7 @@ class _QuestionBody extends StatelessWidget {
                   Row(
                     children: [
                       Icon(ok ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                          color: ok ? _okLine : AppTints.red),
+                          color: ok ? context.okLine : context.koLine),
                       const SizedBox(width: 8),
                       Text(ok ? 'Bonne réponse' : 'Bonne réponse : ${'ABCD'[question.answer]}',
                           style: theme.textTheme.titleMedium),
@@ -294,13 +290,18 @@ class _Option extends StatelessWidget {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final (fill, line, badge, icon) = switch (state) {
-      _OptState.idle => (theme.colorScheme.surfaceContainerHighest, Colors.transparent, theme.colorScheme.surface, null),
+      _OptState.idle => (theme.colorScheme.surfaceContainerHighest, theme.colorScheme.outline.withValues(alpha: 0.5), theme.colorScheme.surface, null),
       _OptState.selected => (theme.colorScheme.surface, primary, primary, null),
-      _OptState.correct => (_okFill, _okLine, _okLine, Icons.check_rounded),
-      _OptState.wrong => (_koFill, AppTints.red, AppTints.red, Icons.close_rounded),
-      _OptState.dim => (theme.colorScheme.surfaceContainerHighest, Colors.transparent, theme.colorScheme.surface, null),
+      _OptState.correct => (context.okFill, context.okLine, context.okLine, Icons.check_rounded),
+      _OptState.wrong => (context.koFill, context.koLine, context.koLine, Icons.close_rounded),
+      _OptState.dim => (theme.colorScheme.surfaceContainerHighest, theme.colorScheme.outline.withValues(alpha: 0.5), theme.colorScheme.surface, null),
     };
-    final onBadge = (state == _OptState.idle || state == _OptState.dim) ? primary : Colors.white;
+    final onBadge = switch (state) {
+      _OptState.idle || _OptState.dim => primary,
+      _OptState.selected => theme.colorScheme.onPrimary,
+      _OptState.correct => readableOn(context.okLine),
+      _OptState.wrong => readableOn(context.koLine),
+    };
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 250),
@@ -412,7 +413,7 @@ class _ResultState extends State<_Result> {
                       value: v,
                       strokeWidth: 14,
                       strokeCap: StrokeCap.round,
-                      color: pass ? _okLine : AppTints.red,
+                      color: pass ? context.okLine : context.koLine,
                       backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     ),
                   ),
@@ -516,10 +517,10 @@ class _Mistake extends StatelessWidget {
           const SizedBox(height: 10),
           if (given != null)
             Text('Ta réponse : ${'ABCD'[given!]}. ${q.options[given!]}',
-                style: theme.textTheme.bodyMedium?.copyWith(color: AppTints.red, fontWeight: FontWeight.w700)),
+                style: theme.textTheme.bodyMedium?.copyWith(color: context.koLine, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text('Bonne réponse : ${'ABCD'[q.answer]}. ${q.options[q.answer]}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: _okLine, fontWeight: FontWeight.w700)),
+              style: theme.textTheme.bodyMedium?.copyWith(color: context.okLine, fontWeight: FontWeight.w700)),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(q.explanation, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, height: 1.45)),
@@ -562,7 +563,7 @@ class WhyWrongList extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: '${'ABCD'[i]}${i == picked ? ' (ta réponse)' : ''} : ',
-                      style: TextStyle(fontWeight: FontWeight.w800, color: i == picked ? AppTints.red : null),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: i == picked ? context.koLine : null),
                     ),
                     TextSpan(text: question.whyWrong(i)),
                   ],

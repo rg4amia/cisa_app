@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
@@ -24,10 +25,11 @@ class AppTheme {
     ).copyWith(
       primary: _accent,
       onPrimary: Colors.white,
-      secondary: const Color(0xFF4FB6B0),
+      secondary: const Color(0xFF2F8F89),
       onSecondary: Colors.white,
       surface: _surface,
       onSurface: _text,
+      onSurfaceVariant: _textMuted,
       surfaceContainerHighest: _surfaceSoft,
       outline: _border,
       outlineVariant: _borderStrong,
@@ -51,8 +53,12 @@ class AppTheme {
         titleMedium: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: _text),
         bodyLarge: GoogleFonts.figtree(fontSize: 16, fontWeight: FontWeight.w400, height: 1.45, color: _text),
         bodyMedium: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w400, height: 1.45, color: _textMuted),
+        bodySmall: GoogleFonts.figtree(fontSize: 12, fontWeight: FontWeight.w400, height: 1.35, color: _textMuted),
+        titleSmall: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w700, height: 1.2, color: _text),
+        headlineSmall: GoogleFonts.figtree(fontSize: 22, fontWeight: FontWeight.w800, height: 1.15, color: _text),
         labelLarge: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w700, height: 1.15, color: _text),
         labelMedium: GoogleFonts.figtree(fontSize: 13, fontWeight: FontWeight.w700, height: 1.15, color: _textMuted),
+        labelSmall: GoogleFonts.figtree(fontSize: 11, fontWeight: FontWeight.w700, height: 1.1, color: _textMuted),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: _bg,
@@ -61,6 +67,7 @@ class AppTheme {
         centerTitle: false,
         scrolledUnderElevation: 0,
         toolbarHeight: 72,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         titleTextStyle: GoogleFonts.figtree(
           fontSize: 24,
           fontWeight: FontWeight.w800,
@@ -171,6 +178,44 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(color: _border, thickness: 1, space: 1),
       iconTheme: const IconThemeData(color: _text, size: 24),
+      chipTheme: ChipThemeData(
+        backgroundColor: _surfaceSoft,
+        selectedColor: _accent,
+        disabledColor: _surfaceSoft,
+        side: const BorderSide(color: _border),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        labelStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: _text),
+        secondaryLabelStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: _surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: _surface,
+        dragHandleColor: _borderStrong,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: _surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: GoogleFonts.figtree(fontSize: 20, fontWeight: FontWeight.w800, color: _text),
+        contentTextStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, height: 1.45, color: _textMuted),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: _text,
+        contentTextStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: _accent,
+        inactiveTrackColor: _accentSoft,
+        thumbColor: _accent,
+        overlayColor: _accent.withValues(alpha: 0.12),
+        trackHeight: 6,
+      ),
       extensions: const <ThemeExtension<dynamic>>[
         _AppPalette(
           bg: _bg,
@@ -196,13 +241,18 @@ class AppTheme {
     ).copyWith(
       primary: const Color(0xFF8DB4FF),
       onPrimary: const Color(0xFF0B1220),
+      secondary: const Color(0xFF5ECFC8),
+      onSecondary: const Color(0xFF0B1220),
       surface: const Color(0xFF0F172A),
       onSurface: const Color(0xFFF8FAFC),
+      onSurfaceVariant: const Color(0xFF94A3B8),
       surfaceContainerHighest: const Color(0xFF1E293B),
       outline: const Color(0xFF334155),
       outlineVariant: const Color(0xFF475569),
       error: const Color(0xFFF28B74),
       onError: const Color(0xFF111827),
+      errorContainer: const Color(0xFF43211C),
+      onErrorContainer: const Color(0xFFFFD9D0),
     );
 
     final baseText = GoogleFonts.figtreeTextTheme();
@@ -235,6 +285,7 @@ class AppTheme {
         centerTitle: false,
         scrolledUnderElevation: 0,
         toolbarHeight: 72,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         titleTextStyle: GoogleFonts.figtree(
           fontSize: 24,
           fontWeight: FontWeight.w800,
@@ -346,6 +397,44 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(color: Color(0xFF243248), thickness: 1, space: 1),
       iconTheme: const IconThemeData(color: Colors.white, size: 24),
+      chipTheme: ChipThemeData(
+        backgroundColor: const Color(0xFF111B2F),
+        selectedColor: const Color(0xFF8DB4FF),
+        disabledColor: const Color(0xFF111B2F),
+        side: const BorderSide(color: Color(0xFF243248)),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        labelStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFFE2E8F0)),
+        secondaryLabelStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF0B1220)),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xFF0F172A),
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: Color(0xFF0F172A),
+        dragHandleColor: Color(0xFF475569),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xFF0F172A),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: GoogleFonts.figtree(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+        contentTextStyle: GoogleFonts.figtree(fontSize: 15, fontWeight: FontWeight.w400, height: 1.45, color: const Color(0xFFCBD5E1)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF1E293B),
+        contentTextStyle: GoogleFonts.figtree(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: const Color(0xFF8DB4FF),
+        inactiveTrackColor: const Color(0xFF1E293B),
+        thumbColor: const Color(0xFF8DB4FF),
+        overlayColor: const Color(0xFF8DB4FF).withValues(alpha: 0.16),
+        trackHeight: 6,
+      ),
       extensions: const <ThemeExtension<dynamic>>[
         _AppPalette(
           bg: Color(0xFF0B1220),

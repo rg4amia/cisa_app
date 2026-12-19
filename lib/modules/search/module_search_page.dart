@@ -266,11 +266,12 @@ class _SearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onCard = readableOn(result.domain.color);
+    final card = context.tint(result.domain.color);
+    final onCard = readableOn(card);
     final firstNote = result.annotations.isEmpty ? null : result.annotations.first;
 
     return AppSurfaceCard(
-      color: result.domain.color,
+      color: card,
       radius: 26,
       onTap: () => ModuleDetailPage.open(result.module),
       child: Column(

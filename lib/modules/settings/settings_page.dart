@@ -23,6 +23,12 @@ class SettingsPage extends StatelessWidget {
           ? 'Tous les ${settings.reminderTime.value.format(context)}'
           : 'Désactivé';
       final scale = settings.textScale.value;
+      final fontLabel = SettingsController.fonts.entries
+              .where((e) => e.value == settings.fontFamily.value)
+              .map((e) => e.key)
+              .firstOrNull ??
+          settings.fontFamily.value;
+      final onSurface = theme.colorScheme.onSurface;
 
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
@@ -40,8 +46,12 @@ class SettingsPage extends StatelessWidget {
                 child: AppTile(
                   title: 'Thème',
                   subtitle: settings.themeLabel,
-                  icon: Icons.brightness_6_rounded,
-                  color: AppTints.blue,
+                  icon: settings.themeMode.value == ThemeMode.dark
+                      ? Icons.dark_mode_rounded
+                      : settings.themeMode.value == ThemeMode.light
+                          ? Icons.light_mode_rounded
+                          : Icons.brightness_auto_rounded,
+                  color: context.tint(AppTints.blue),
                   height: 150,
                   onTap: () => _chooseTheme(context, settings),
                 ),
@@ -52,7 +62,7 @@ class SettingsPage extends StatelessWidget {
                   title: 'Rythme',
                   subtitle: rhythm,
                   icon: Icons.calendar_month_rounded,
-                  color: AppTints.green,
+                  color: context.tint(AppTints.green),
                   height: 150,
                   onTap: () => _chooseStudyRhythm(context, settings),
                 ),
@@ -67,7 +77,7 @@ class SettingsPage extends StatelessWidget {
                   title: 'Rappel',
                   subtitle: reminder,
                   icon: Icons.notifications_active_outlined,
-                  color: AppTints.mint,
+                  color: context.tint(AppTints.mint),
                   height: 150,
                   onTap: () => _chooseReminder(context, settings),
                 ),
@@ -76,9 +86,9 @@ class SettingsPage extends StatelessWidget {
               Expanded(
                 child: AppTile(
                   title: 'Police',
-                  subtitle: settings.fontFamily.value,
+                  subtitle: fontLabel,
                   icon: Icons.font_download_outlined,
-                  color: AppTints.blue,
+                  color: context.tint(AppTints.blue),
                   height: 150,
                   onTap: () => _chooseFont(context, settings),
                 ),
@@ -95,17 +105,17 @@ class SettingsPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.format_size_rounded, color: readableOn(theme.colorScheme.surface)),
+                    Icon(Icons.format_size_rounded, color: onSurface),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
                         'Taille du texte',
-                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                        style: theme.textTheme.titleMedium?.copyWith(color: onSurface),
                       ),
                     ),
                     Text(
                       '${(scale * 100).round()} %',
-                      style: theme.textTheme.labelLarge?.copyWith(color: readableOn(AppTints.blue)),
+                      style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
                     ),
                   ],
                 ),
@@ -121,7 +131,7 @@ class SettingsPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Aperçu : la sécurité des systèmes d’information repose sur la confidentialité, l’intégrité et la disponibilité.',
-                  style: theme.textTheme.bodyLarge?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: onSurface),
                 ),
                 Align(
                   alignment: Alignment.centerRight,
@@ -138,7 +148,7 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             child: Row(
               children: [
-                Icon(Icons.schedule_rounded, color: readableOn(theme.colorScheme.surface)),
+                Icon(Icons.schedule_rounded, color: onSurface),
 
                 const SizedBox(width: 14),
                 Expanded(
@@ -147,12 +157,12 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       Text(
                         'Objectif de préparation',
-                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                        style: theme.textTheme.titleMedium?.copyWith(color: onSurface),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         'Une session courte et régulière aide à retenir les notions CISA.',
-                        style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -163,51 +173,61 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: 14),
           const AppSectionTitle(title: 'SYNCHRO'),
           const SizedBox(height: 12),
-          AppSurfaceCard(
-            color: AppTints.blue,
-            padding: const EdgeInsets.all(18),
-            onTap: SyncPage.open,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.sync_rounded, color: readableOn(AppTints.blue)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Google Sheets',
-                        style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.blue)),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Connexion à ton compte pour sauvegarder progression, tags et réglages.',
-                        style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
-                      ),
-                    ],
+          Builder(builder: (context) {
+            final card = context.tint(AppTints.blue);
+            final onCard = readableOn(card);
+            return AppSurfaceCard(
+              color: card,
+              padding: const EdgeInsets.all(18),
+              onTap: SyncPage.open,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.sync_rounded, color: onCard),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Google Sheets',
+                          style: theme.textTheme.titleMedium?.copyWith(color: onCard),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Connexion à ton compte pour sauvegarder progression, tags et réglages.',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
+                  Icon(Icons.chevron_right_rounded, color: onCard),
+                ],
+              ),
+            );
+          }),
           const SizedBox(height: 14),
-          AppSurfaceCard(
-            color: AppTints.mint,
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.offline_pin_rounded, color: readableOn(AppTints.mint)),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Tes modules et QCM restent disponibles hors ligne.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.mint).withValues(alpha: 0.88)),
+          Builder(builder: (context) {
+            final card = context.tint(AppTints.mint);
+            final onCard = readableOn(card);
+            return AppSurfaceCard(
+              color: card,
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.offline_pin_rounded, color: onCard),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Tes modules et QCM restent disponibles hors ligne.',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
+                    ),
                   ),
-                ),              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          }),
         ],
       );
     });
@@ -218,6 +238,7 @@ class SettingsPage extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -236,16 +257,18 @@ class SettingsPage extends StatelessWidget {
           Text('Apparence', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           for (final entry in const [
-            (ThemeMode.system, 'Automatique', Icons.settings_suggest_outlined),
-            (ThemeMode.light, 'Clair', Icons.light_mode_outlined),
-            (ThemeMode.dark, 'Sombre', Icons.dark_mode_outlined),
+            (ThemeMode.system, 'Automatique', 'Suit le réglage du téléphone', Icons.brightness_auto_rounded),
+            (ThemeMode.light, 'Clair', 'Toujours en mode clair', Icons.light_mode_outlined),
+            (ThemeMode.dark, 'Sombre', 'Toujours en mode sombre', Icons.dark_mode_outlined),
           ])
             Obx(() {
               final selected = settings.themeMode.value == entry.$1;
               return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(entry.$3),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                leading: Icon(entry.$4),
                 title: Text(entry.$2),
+                subtitle: Text(entry.$3),
                 trailing: selected ? const Icon(Icons.check_circle_rounded) : null,
                 selected: selected,
                 onTap: () {
@@ -265,7 +288,8 @@ class SettingsPage extends StatelessWidget {
             Obx(() {
               final selected = settings.fontFamily.value == e.value;
               return ListTile(
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 title: Text(e.key, style: GoogleFonts.getFont(e.value, fontSize: 18)),
                 subtitle: Text('Préparer le CISA, un domaine à la fois',
                     style: GoogleFonts.getFont(e.value)),

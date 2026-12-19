@@ -65,70 +65,70 @@ class _RevisionPageState extends State<RevisionPage> {
                 'Reprends les notions clés et entraîne-toi sur les modules à renforcer.',
           ),
           const SizedBox(height: 16),
-          AppSurfaceCard(
-            color: AppTints.blue,
-            radius: 24,
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.auto_stories_rounded,
-                      color: readableOn(AppTints.blue),
-                    ),
-                    const SizedBox(width: 10),
-                    Text('Ton parcours', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.blue))),
-                    const Spacer(),
-                    Text(
-                      '$attempted / 14 testés',
-                      style: theme.textTheme.labelLarge?.copyWith(color: readableOn(AppTints.blue)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                AppProgressBar(value: attempted / cisaModules.length),
-                const SizedBox(height: 8),
-                Text(
-                  needsReview == 0
-                      ? 'Tous les modules testés atteignent ${QuizController.passPct} %.'
-                      : '$needsReview module${needsReview > 1 ? 's' : ''} à revoir ou à tester.',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
-                ),
-              ],
-            ),
-          ),
+          Builder(builder: (context) {
+            final card = context.tint(AppTints.blue);
+            final onCard = readableOn(card);
+            return AppSurfaceCard(
+              color: card,
+              radius: 24,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.auto_stories_rounded, color: onCard),
+                      const SizedBox(width: 10),
+                      Text('Ton parcours', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
+                      const Spacer(),
+                      Text(
+                        '$attempted / 14 testés',
+                        style: theme.textTheme.labelLarge?.copyWith(color: onCard),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  AppProgressBar(value: attempted / cisaModules.length),
+                  const SizedBox(height: 8),
+                  Text(
+                    needsReview == 0
+                        ? 'Tous les modules testés atteignent ${QuizController.passPct} %.'
+                        : '$needsReview module${needsReview > 1 ? 's' : ''} à revoir ou à tester.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
+                  ),
+                ],
+              ),
+            );
+          }),
           const SizedBox(height: 16),
           const _SrsCard(),
           const SizedBox(height: 12),
-          AppSurfaceCard(
-            color: AppTints.mint,
-            radius: 24,
-            padding: const EdgeInsets.all(16),
-            onTap: FlashcardsPage.open,
-            child: Builder(
-              builder: (context) {
-                final onCard = readableOn(AppTints.mint);
-                return Row(
-                  children: [
-                    Icon(Icons.style_rounded, color: onCard),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Flashcards', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
-                          Text('Questions, points clés et tes annotations', style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82))),
-                        ],
-                      ),
+          Builder(builder: (context) {
+            final card = context.tint(AppTints.mint);
+            final onCard = readableOn(card);
+            return AppSurfaceCard(
+              color: card,
+              radius: 24,
+              padding: const EdgeInsets.all(16),
+              onTap: FlashcardsPage.open,
+              child: Row(
+                children: [
+                  Icon(Icons.style_rounded, color: onCard),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Flashcards', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
+                        Text('Questions, points clés et tes annotations', style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82))),
+                      ],
                     ),
-                    Icon(Icons.chevron_right_rounded, color: onCard),
-                  ],
-                );
-              },
-            ),
-          ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: onCard),
+                ],
+              ),
+            );
+          }),
           const SizedBox(height: 16),
           TextField(
             controller: _search,
@@ -226,6 +226,7 @@ class _RevisionModuleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final domain = CisaDomain.forModule(module.module);
     final passed = result != null && result!.best >= QuizController.passPct;
+    final badge = context.tint(domain.color);
 
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
@@ -244,12 +245,12 @@ class _RevisionModuleCard extends StatelessWidget {
                     height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: domain.color,
+                      color: badge,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       '${module.module}',
-                      style: theme.textTheme.titleMedium?.copyWith(color: readableOn(domain.color)),
+                      style: theme.textTheme.titleMedium?.copyWith(color: readableOn(badge)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -259,7 +260,7 @@ class _RevisionModuleCard extends StatelessWidget {
                       children: [
                         Text(
                           module.title,
-                          style: theme.textTheme.titleSmall?.copyWith(color: readableOn(domain.color)),
+                          style: theme.textTheme.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -269,7 +270,7 @@ class _RevisionModuleCard extends StatelessWidget {
                               ? '${domain.short} · Pas encore testé'
                               : '${domain.short} · Meilleur score : ${result!.best} %',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: readableOn(domain.color).withValues(alpha: 0.82),
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -281,12 +282,12 @@ class _RevisionModuleCard extends StatelessWidget {
                       passed
                           ? Icons.check_circle_rounded
                           : Icons.replay_rounded,
-                      color: passed ? const Color(0xFF398455) : readableOn(domain.color),
+                      color: passed ? context.okLine : theme.colorScheme.onSurfaceVariant,
                     )
                   else
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: readableOn(AppTints.green),
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                 ],
               ),
@@ -325,7 +326,7 @@ class _RevisionModuleCard extends StatelessWidget {
                                 Icon(
                                   Icons.push_pin_outlined,
                                   size: 18,
-                                  color: readableOn(AppTints.green),
+                                  color: theme.colorScheme.primary,
                                 ),
                                 const SizedBox(width: 9),
                                 Expanded(
@@ -376,9 +377,10 @@ class _SrsCard extends StatelessWidget {
     return Obx(() {
       final due = srs.dueCount;
       final upcoming = srs.upcomingCount;
-      final onCard = readableOn(AppTints.green);
+      final card = context.tint(AppTints.green);
+      final onCard = readableOn(card);
       return AppSurfaceCard(
-        color: AppTints.green,
+        color: card,
         radius: 24,
         padding: const EdgeInsets.all(18),
         child: Column(

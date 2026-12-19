@@ -172,6 +172,10 @@ class _OpenEvalPageState extends State<OpenEvalPage> {
     final theme = Theme.of(context);
     final isC = _q.part == 'C';
     final grade = _grades[_i];
+    final contextCard = context.tint(AppTints.blue);
+    final onContext = readableOn(contextCard);
+    final answerCard = context.tint(AppTints.green);
+    final onAnswer = readableOn(answerCard);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,19 +190,19 @@ class _OpenEvalPageState extends State<OpenEvalPage> {
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: AppTints.blue.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: contextCard, borderRadius: BorderRadius.circular(20)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.article_outlined, size: 18, color: theme.colorScheme.primary),
+                    Icon(Icons.article_outlined, size: 18, color: onContext),
                     const SizedBox(width: 8),
-                    Text('Contexte', style: theme.textTheme.titleMedium),
+                    Text('Contexte', style: theme.textTheme.titleMedium?.copyWith(color: onContext)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(widget.eval.scenario, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5, fontSize: 15)),
+                Text(widget.eval.scenario, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5, fontSize: 15, color: onContext)),
               ],
             ),
           ),
@@ -218,15 +222,15 @@ class _OpenEvalPageState extends State<OpenEvalPage> {
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppTints.green.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: answerCard, borderRadius: BorderRadius.circular(20)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.checklist_rounded, color: theme.colorScheme.primary),
+                      Icon(Icons.checklist_rounded, color: onAnswer),
                       const SizedBox(width: 8),
-                      Text('Éléments de réponse attendus', style: theme.textTheme.titleMedium),
+                      Text('Éléments de réponse attendus', style: theme.textTheme.titleMedium?.copyWith(color: onAnswer)),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -240,9 +244,9 @@ class _OpenEvalPageState extends State<OpenEvalPage> {
                             width: 6,
                             height: 6,
                             margin: const EdgeInsets.only(top: 9, right: 10),
-                            decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: onAnswer, shape: BoxShape.circle),
                           ),
-                          Expanded(child: Text(k, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5, fontSize: 15))),
+                          Expanded(child: Text(k, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5, fontSize: 15, color: onAnswer))),
                         ],
                       ),
                     ),
@@ -250,7 +254,7 @@ class _OpenEvalPageState extends State<OpenEvalPage> {
                   Text(
                     'Indicatif : ces éléments ne figurent pas dans le cours et ont été rédigés pour cette application. '
                     'Une autre formulation correcte est acceptable.',
-                    style: theme.textTheme.bodySmall,
+                    style: theme.textTheme.bodySmall?.copyWith(color: onAnswer.withValues(alpha: 0.78)),
                   ),
                 ],
               ),
@@ -335,7 +339,7 @@ class _FullResult extends StatelessWidget {
                       value: v,
                       strokeWidth: 14,
                       strokeCap: StrokeCap.round,
-                      color: pass ? const Color(0xFF2E9E6B) : AppTints.red,
+                      color: pass ? context.okLine : context.koLine,
                       backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     ),
                   ),

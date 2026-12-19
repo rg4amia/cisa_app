@@ -180,11 +180,13 @@ class _CourseSectionState extends State<CourseSection> {
     final theme = Theme.of(context);
     final isStep = widget.number != null;
     final isDone = widget.completed;
+    final doneColor = context.okLine;
+    final accent = context.tint(widget.accent);
     final indicatorColor = isDone
-        ? const Color(0xFF3CB371).withValues(alpha: _open ? 0.28 : 0.18)
-        : widget.accent.withValues(alpha: _open ? 0.32 : 0.18);
+        ? doneColor.withValues(alpha: _open ? 0.28 : 0.18)
+        : accent.withValues(alpha: _open ? 0.45 : 0.28);
     final lineColor = isDone
-        ? const Color(0xFF3CB371).withValues(alpha: _open ? 0.38 : 0.22)
+        ? doneColor.withValues(alpha: _open ? 0.38 : 0.22)
         : theme.colorScheme.outlineVariant.withValues(
             alpha: _open ? 0.2 : 0.42,
           );
@@ -234,9 +236,7 @@ class _CourseSectionState extends State<CourseSection> {
                             color: indicatorColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isDone
-                                  ? const Color(0xFF3CB371)
-                                  : widget.accent,
+                              color: isDone ? doneColor : accent,
                               width: 1.5,
                             ),
                           ),
@@ -245,7 +245,7 @@ class _CourseSectionState extends State<CourseSection> {
                                   widget.icon,
                                   size: 20,
                                   color: isDone
-                                      ? const Color(0xFF2D8C57)
+                                      ? doneColor
                                       : theme.colorScheme.primary,
                                 )
                               : Text(
@@ -254,9 +254,7 @@ class _CourseSectionState extends State<CourseSection> {
                                       : '${widget.number}',
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: isDone
-                                        ? const Color(0xFF2D8C57)
-                                        : null,
+                                    color: isDone ? doneColor : null,
                                   ),
                                 ),
                         ),
@@ -374,12 +372,14 @@ class _SectionBody extends StatelessWidget {
 
     final callout = _callout(title);
     if (callout != null) {
+      final fill = context.isDark ? context.tint(callout.color) : callout.color.withValues(alpha: 0.5);
+      final onFill = context.isDark ? readableOn(fill) : null;
       return Container(
         width: double.infinity,
         margin: const EdgeInsets.only(top: 14, bottom: 6),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
         decoration: BoxDecoration(
-          color: callout.color.withValues(alpha: 0.5),
+          color: fill,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -387,10 +387,10 @@ class _SectionBody extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(callout.icon, size: 20, color: theme.colorScheme.primary),
+                Icon(callout.icon, size: 20, color: onFill ?? theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(title, style: theme.textTheme.titleMedium),
+                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(color: onFill)),
                 ),
               ],
             ),
@@ -618,7 +618,7 @@ class _CourseTable extends StatelessWidget {
           TableRow(
             decoration: BoxDecoration(
               color: i == 0
-                  ? AppTints.blue
+                  ? context.tint(AppTints.blue)
                   : (i.isOdd
                         ? theme.colorScheme.surface
                         : theme.colorScheme.surfaceContainerHighest.withValues(

@@ -172,17 +172,19 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
               const SizedBox(height: 32),
               Obx(() {
                 final s = _activity.todayStats;
+                final card = context.tint(AppTints.mint);
+                final onCard = readableOn(card);
                 return AppSurfaceCard(
-                  color: AppTints.mint,
+                  color: card,
                   child: Row(
                     children: [
-                      const Icon(Icons.timer_outlined),
+                      Icon(Icons.timer_outlined, color: onCard),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Aujourd’hui : ${s.minutes} / ${_activity.minuteGoal.value} min'
                           '${_sessions > 0 ? ' · $_sessions session${_sessions > 1 ? 's' : ''}' : ''}',
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.titleSmall?.copyWith(color: onCard),
                         ),
                       ),
                     ],

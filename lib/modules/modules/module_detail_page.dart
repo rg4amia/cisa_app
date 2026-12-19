@@ -282,7 +282,7 @@ class _StepPage extends StatelessWidget {
                   child: Icon(
                     step.icon,
                     size: 20,
-                    color: readableOn(theme.colorScheme.surface),
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -391,7 +391,7 @@ class _Finish extends StatelessWidget {
         Icon(
           Icons.emoji_events_rounded,
           size: 44,
-          color: readableOn(theme.colorScheme.surface),
+          color: theme.colorScheme.primary,
         ),
         const SizedBox(height: 12),
         Text(
@@ -412,12 +412,13 @@ class _Finish extends StatelessWidget {
         const SizedBox(height: 10),
         Obx(() {
           final done = progress.isDone(module);
+          final doneBg = context.tint(AppTints.green);
           return FilledButton.icon(
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, 42),
               visualDensity: VisualDensity.compact,
-              backgroundColor: done ? AppTints.green : null,
-              foregroundColor: done ? theme.colorScheme.primary : null,
+              backgroundColor: done ? doneBg : null,
+              foregroundColor: done ? readableOn(doneBg) : null,
             ),
             onPressed: () => progress.toggle(module),
             icon: Icon(done ? Icons.check_circle_rounded : Icons.check_rounded),
@@ -691,7 +692,7 @@ class _Hero extends StatelessWidget {
                           child: Icon(
                             Icons.check_circle_outline_rounded,
                             size: 18,
-                            color: readableOn(domain.color),
+                            color: theme.colorScheme.primary,
                           ),
                         ),
                         const SizedBox(width: 10),

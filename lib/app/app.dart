@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -44,16 +45,26 @@ class _AppVectorBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.outline.withValues(alpha: 0.18);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
-        IgnorePointer(
-          child: CustomPaint(painter: _VectorBackdropPainter(color)),
-        ),
-        child,
-      ],
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = theme.colorScheme.outline.withValues(alpha: isDark ? 0.22 : 0.18);
+    final overlay = (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: theme.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: theme.scaffoldBackgroundColor),
+          IgnorePointer(
+            child: CustomPaint(painter: _VectorBackdropPainter(color)),
+          ),
+          child,
+        ],
+      ),
     );
   }
 }

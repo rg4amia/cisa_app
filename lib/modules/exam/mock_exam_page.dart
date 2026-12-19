@@ -11,8 +11,6 @@ import '../quiz/quiz_session_page.dart' show WhyWrongList;
 import '../revision/srs_controller.dart';
 import 'mock_exam.dart';
 
-const _okLine = Color(0xFF2E9E6B);
-
 String _clock(Duration d) {
   final s = d.isNegative ? 0 : d.inSeconds;
   String two(int n) => n.toString().padLeft(2, '0');
@@ -234,12 +232,12 @@ class _MockExamPageState extends State<MockExamPage> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.timer_rounded, size: 18, color: urgent ? AppTints.red : theme.colorScheme.primary),
+                        Icon(Icons.timer_rounded, size: 18, color: urgent ? context.koLine : theme.colorScheme.primary),
                         const SizedBox(width: 6),
                         Text(
                           _clock(_left),
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: urgent ? AppTints.red : null,
+                            color: urgent ? context.koLine : null,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -359,7 +357,7 @@ class _GridCell extends StatelessWidget {
           border: Border.all(color: current ? primary : Colors.transparent, width: 2.5),
         ),
         child: flagged
-            ? Icon(Icons.flag_rounded, size: 18, color: answered ? theme.colorScheme.onPrimary : AppTints.red)
+            ? Icon(Icons.flag_rounded, size: 18, color: answered ? theme.colorScheme.onPrimary : context.koLine)
             : Text(
                 '$number',
                 style: theme.textTheme.labelMedium?.copyWith(color: answered ? theme.colorScheme.onPrimary : null),
@@ -458,7 +456,7 @@ class _ExamResultState extends State<_ExamResult> {
         Center(
           child: Column(
             children: [
-              Text('$scaled', style: theme.textTheme.displayLarge?.copyWith(color: pass ? _okLine : AppTints.red)),
+              Text('$scaled', style: theme.textTheme.displayLarge?.copyWith(color: pass ? context.okLine : context.koLine)),
               Text('sur ${MockExam.maxScaled} · seuil ${MockExam.passScaled}', style: theme.textTheme.bodyMedium),
             ],
           ),
@@ -502,22 +500,26 @@ class _ExamResultState extends State<_ExamResult> {
               ],
             ),
           ),
-        AppSurfaceCard(
-          color: AppTints.blue,
-          child: Row(
-            children: [
-              Icon(Icons.lightbulb_outline_rounded, color: theme.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Point faible : ${weakest.domain.short} (${weakest.pct} %). '
-                  'Les ${wrong.length} questions manquées sont ajoutées à ta révision espacée.',
-                  style: theme.textTheme.bodyMedium,
+        Builder(builder: (context) {
+          final card = context.tint(AppTints.blue);
+          final onCard = readableOn(card);
+          return AppSurfaceCard(
+            color: card,
+            child: Row(
+              children: [
+                Icon(Icons.lightbulb_outline_rounded, color: onCard),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Point faible : ${weakest.domain.short} (${weakest.pct} %). '
+                    'Les ${wrong.length} questions manquées sont ajoutées à ta révision espacée.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.9)),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        }),
         const SizedBox(height: 20),
         if (wrong.isNotEmpty)
           OutlinedButton.icon(
@@ -560,12 +562,12 @@ class _Mistake extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             given == null ? 'Sans réponse' : 'Ta réponse : ${'ABCD'[given!]}. ${q.options[given!]}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppTints.red, fontWeight: FontWeight.w700),
+            style: theme.textTheme.bodyMedium?.copyWith(color: context.koLine, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             'Bonne réponse : ${'ABCD'[q.answer]}. ${q.options[q.answer]}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: _okLine, fontWeight: FontWeight.w700),
+            style: theme.textTheme.bodyMedium?.copyWith(color: context.okLine, fontWeight: FontWeight.w700),
           ),
           if (q.explanation.isNotEmpty) ...[
             const SizedBox(height: 8),

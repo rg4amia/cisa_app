@@ -33,13 +33,13 @@ class WeakPointsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Points faibles', style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface))),
+          Text('Points faibles', style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
             hasData
                 ? 'Meilleur score moyen par domaine (QCM, évaluations).'
                 : 'Fais un QCM pour voir ton niveau par domaine.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           Center(
@@ -54,6 +54,7 @@ class WeakPointsCard extends StatelessWidget {
                   grid: theme.colorScheme.outline,
                   text: theme.textTheme.labelMedium ?? const TextStyle(fontSize: 12),
                   threshold: QuizController.passPct,
+                  thresholdColor: context.okLine,
                 ),
               ),
             ),
@@ -92,6 +93,7 @@ class _RadarPainter extends CustomPainter {
     required this.grid,
     required this.text,
     required this.threshold,
+    required this.thresholdColor,
   });
 
   final List<String> labels;
@@ -100,6 +102,7 @@ class _RadarPainter extends CustomPainter {
   final Color grid;
   final TextStyle text;
   final int threshold;
+  final Color thresholdColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -125,7 +128,7 @@ class _RadarPainter extends CustomPainter {
     canvas.drawPath(
       Path()..addPolygon([for (var i = 0; i < n; i++) at(i, threshold / 100)], true),
       Paint()
-        ..color = const Color(0xFF2E9E6B)
+        ..color = thresholdColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
@@ -156,5 +159,6 @@ class _RadarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RadarPainter old) => old.values != values || old.line != line || old.grid != grid;
+  bool shouldRepaint(_RadarPainter old) =>
+      old.values != values || old.line != line || old.grid != grid || old.thresholdColor != thresholdColor;
 }

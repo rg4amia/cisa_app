@@ -248,9 +248,10 @@ class _ContinueCard extends StatelessWidget {
       final title = match.isEmpty ? null : match.first.title;
       final percent = (progress.ratio * 100).round();
 
-      final onCard = readableOn(AppTints.blue);
+      final card = context.tint(AppTints.blue);
+      final onCard = readableOn(card);
       return AppSurfaceCard(
-        color: AppTints.blue,
+        color: card,
         radius: 28,
         padding: const EdgeInsets.all(22),
         onTap: () => controller.openModuleNumber(next ?? 1),
@@ -316,7 +317,7 @@ class _QuickActions extends StatelessWidget {
                 title: 'QCM',
                 subtitle: 'S’entraîner',
                 icon: Icons.quiz_rounded,
-                color: AppTints.green,
+                color: context.tint(AppTints.green),
                 height: 120,
               ),
             ),
@@ -329,7 +330,7 @@ class _QuickActions extends StatelessWidget {
                   title: 'Révision',
                   subtitle: due == 0 ? 'À jour ✓' : '$due à revoir',
                   icon: Icons.refresh_rounded,
-                  color: AppTints.mint,
+                  color: context.tint(AppTints.mint),
                   height: 120,
                 );
               }),
@@ -345,7 +346,7 @@ class _QuickActions extends StatelessWidget {
                 title: 'Recherche',
                 subtitle: 'Modules, tags et notes',
                 icon: Icons.manage_search_rounded,
-                color: AppTints.blue,
+                color: context.tint(AppTints.blue),
                 height: 120,
               ),
             ),
@@ -356,7 +357,7 @@ class _QuickActions extends StatelessWidget {
                 title: 'Tous les modules',
                 subtitle: 'Parcourir la liste',
                 icon: Icons.view_list_rounded,
-                color: AppTints.green,
+                color: context.tint(AppTints.green),
                 height: 120,
               ),
             ),
@@ -371,7 +372,7 @@ class _QuickActions extends StatelessWidget {
                 title: 'Examen blanc',
                 subtitle: '150 questions',
                 icon: Icons.assignment_rounded,
-                color: AppTints.mint,
+                color: context.tint(AppTints.mint),
                 height: 120,
               ),
             ),
@@ -382,7 +383,7 @@ class _QuickActions extends StatelessWidget {
                 title: 'Concentration',
                 subtitle: 'Minuteur',
                 icon: Icons.timer_rounded,
-                color: AppTints.blue,
+                color: context.tint(AppTints.blue),
                 height: 120,
               ),
             ),
@@ -420,9 +421,10 @@ class _ExamPlanCard extends StatelessWidget {
       final subtitle = left == null
           ? 'Choisis ta date pour générer un planning'
           : 'Voir le planning jour par jour';
-      final onCard = readableOn(AppTints.mint);
+      final card = context.tint(AppTints.mint);
+      final onCard = readableOn(card);
       return AppSurfaceCard(
-        color: AppTints.mint,
+        color: card,
         radius: 24,
         padding: const EdgeInsets.all(16),
         onTap: StudyPlanPage.open,

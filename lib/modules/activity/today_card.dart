@@ -27,8 +27,10 @@ class StreakCard extends StatelessWidget {
           : a.activeToday
               ? 'Série sauvée pour aujourd’hui. Record : ${a.bestStreak} j.'
               : 'Étudie aujourd’hui pour ne pas casser ta série !';
+      final card = context.tint(AppTints.blue);
+      final onCard = readableOn(card);
       return AppSurfaceCard(
-        color: AppTints.blue,
+        color: card,
         radius: 28,
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -44,11 +46,11 @@ class StreakCard extends StatelessWidget {
                     children: [
                       Text(
                         streak == 0 ? 'Pas de série' : '$streak jour${streak > 1 ? 's' : ''} d’affilée',
-                        style: theme.textTheme.titleLarge?.copyWith(color: readableOn(AppTints.blue)),
+                        style: theme.textTheme.titleLarge?.copyWith(color: onCard),
                       ),
                       Text(
                         message,
-                        style: theme.textTheme.bodySmall?.copyWith(color: readableOn(AppTints.blue).withValues(alpha: 0.88)),
+                        style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.88)),
                       ),
                     ],
                   ),
@@ -71,7 +73,7 @@ class StreakCard extends StatelessWidget {
             Text(
               '7 derniers jours : ${a.weekAnswered} questions · ${a.weekMinutes} min'
               '${a.weekAccuracy == null ? '' : ' · ${a.weekAccuracy}% de réussite'}',
-              style: theme.textTheme.bodySmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
+              style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82)),
             ),
           ],
         ),
@@ -106,10 +108,10 @@ class WeeklySummaryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Cette semaine',
-                    style: theme.textTheme.titleLarge?.copyWith(color: readableOn(AppTints.blue)),
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded),
+                Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
               ],
             ),
             const SizedBox(height: 14),
@@ -150,11 +152,11 @@ class _WeekStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface))),
+          Text(value, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
             label,
-            style: theme.textTheme.bodySmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.82)),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -185,7 +187,7 @@ class _DayDot extends StatelessWidget {
           child: active ? Icon(Icons.check_rounded, size: 18, color: theme.colorScheme.onPrimary) : null,
         ),
         const SizedBox(height: 4),
-        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: readableOn(theme.colorScheme.surface).withValues(alpha: 0.78))),
+        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ],
     );
   }
@@ -258,12 +260,12 @@ class TodayChecklistCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Aujourd’hui',
-                    style: theme.textTheme.titleLarge?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
                 Text(
                   '$doneCount / ${items.length}',
-                  style: theme.textTheme.titleSmall?.copyWith(color: readableOn(theme.colorScheme.surface)),
+                  style: theme.textTheme.titleSmall,
                 ),
                 IconButton(
                   tooltip: 'Objectifs',
@@ -281,7 +283,7 @@ class TodayChecklistCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 6, 6, 8),
                 child: Text('Journée validée, bravo 🎉 Repose-toi ou continue si tu en as envie.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(theme.colorScheme.surface)),)
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),)
               ),
           ],
         ),

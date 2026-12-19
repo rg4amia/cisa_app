@@ -415,7 +415,9 @@ class _MiniTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bg = filled ? AppTints.green : (highlighted ? AppTints.blue : theme.colorScheme.surface);
+    final bg = filled
+        ? context.tint(AppTints.green)
+        : (highlighted ? context.tint(AppTints.blue) : theme.colorScheme.surface);
     final onBg = readableOn(bg);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -448,6 +450,8 @@ class _DomainSummary extends StatelessWidget {
     final modules = CisaDomain.modulesOf(domain.id);
     final score = quiz.domainScore(domain);
     final done = modules.where(progress.isDone).length;
+    final card = context.tint(domain.color);
+    final onCard = readableOn(card);
 
     return FadeSlideIn(
       key: ValueKey(domain.id),
@@ -455,7 +459,7 @@ class _DomainSummary extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: domain.color,
+          color: card,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Row(
@@ -469,7 +473,7 @@ class _DomainSummary extends StatelessWidget {
                         ? domain.short
                         : '${domain.short} · ${domain.weight} de l’examen',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: readableOn(domain.color),
+                      color: onCard,
                       letterSpacing: 0.4,
                     ),
                   ),
@@ -478,13 +482,13 @@ class _DomainSummary extends StatelessWidget {
                     domain.name,
                     style: theme.textTheme.titleMedium?.copyWith(
                       height: 1.25,
-                      color: readableOn(domain.color),
+                      color: onCard,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '$done / ${modules.length} modules terminés',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: readableOn(domain.color).withValues(alpha: 0.82)),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.82)),
                   ),
                 ],
               ),
@@ -495,12 +499,12 @@ class _DomainSummary extends StatelessWidget {
               children: [
                 Text(
                   score == null ? '—' : '$score %',
-                  style: theme.textTheme.headlineMedium?.copyWith(color: readableOn(domain.color)),
+                  style: theme.textTheme.headlineMedium?.copyWith(color: onCard),
                 ),
                 Text(
                   'note QCM',
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: readableOn(domain.color),
+                    color: onCard,
                   ),
                 ),
               ],

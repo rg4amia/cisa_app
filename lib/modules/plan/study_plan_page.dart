@@ -81,19 +81,24 @@ class _StudyPlanPageState extends State<StudyPlanPage> {
                     if (left == null)
                       _EmptyState(onPick: () => _pickDate(plan))
                     else if (left <= 0)
-                      AppSurfaceCard(
-                        color: AppTints.blue,
-                        radius: 28,
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(left == 0 ? 'C’est aujourd’hui, bon courage !' : 'La date d’examen est passée', style: theme.textTheme.titleLarge),
-                            const SizedBox(height: 12),
-                            FilledButton(onPressed: () => _pickDate(plan), child: const Text('Choisir une nouvelle date')),
-                          ],
-                        ),
-                      )
+                      Builder(builder: (context) {
+                        final card = context.tint(AppTints.blue);
+                        final onCard = readableOn(card);
+                        return AppSurfaceCard(
+                          color: card,
+                          radius: 28,
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(left == 0 ? 'C’est aujourd’hui, bon courage !' : 'La date d’examen est passée',
+                                  style: theme.textTheme.titleLarge?.copyWith(color: onCard)),
+                              const SizedBox(height: 12),
+                              FilledButton(onPressed: () => _pickDate(plan), child: const Text('Choisir une nouvelle date')),
+                            ],
+                          ),
+                        );
+                      })
                     else ...[
                       _Countdown(
                         daysLeft: left,
@@ -137,21 +142,23 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final card = context.tint(AppTints.blue);
+    final onCard = readableOn(card);
     return AppSurfaceCard(
-      color: AppTints.blue,
+      color: card,
       radius: 28,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.event_available_rounded, size: 36, color: theme.colorScheme.primary),
+          Icon(Icons.event_available_rounded, size: 36, color: onCard),
           const SizedBox(height: 12),
-          Text('Quelle est ta date d’examen ?', style: theme.textTheme.titleLarge),
+          Text('Quelle est ta date d’examen ?', style: theme.textTheme.titleLarge?.copyWith(color: onCard)),
           const SizedBox(height: 6),
           Text(
             'Avec la date, l’app répartit les modules restants sur tes jours d’étude, '
             'garde les derniers jours pour les examens blancs et la révision espacée, puis ajuste le plan chaque jour.',
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.88)),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(onPressed: onPick, icon: const Icon(Icons.calendar_month_rounded), label: const Text('Choisir la date')),
@@ -172,16 +179,18 @@ class _Countdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final card = context.tint(AppTints.blue);
+    final onCard = readableOn(card);
     return AppSurfaceCard(
-      color: AppTints.blue,
+      color: card,
       radius: 28,
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
           Column(
             children: [
-              Text('$daysLeft', style: theme.textTheme.displayMedium),
-              Text(daysLeft > 1 ? 'jours' : 'jour', style: theme.textTheme.labelLarge),
+              Text('$daysLeft', style: theme.textTheme.displayMedium?.copyWith(color: onCard)),
+              Text(daysLeft > 1 ? 'jours' : 'jour', style: theme.textTheme.labelLarge?.copyWith(color: onCard)),
             ],
           ),
           const SizedBox(width: 20),
@@ -189,7 +198,8 @@ class _Countdown extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Examen le ${date.day} ${_months[date.month - 1]} ${date.year}', style: theme.textTheme.titleMedium),
+                Text('Examen le ${date.day} ${_months[date.month - 1]} ${date.year}',
+                    style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 4,
@@ -288,12 +298,15 @@ class _PaceNote extends StatelessWidget {
     final heavy = StudyPlan.heaviestDay(plan);
     final remaining = plan.fold<int>(0, (a, p) => a + p.modules.length);
     final tight = heavy > 2;
+    final card = tight ? theme.colorScheme.errorContainer : context.tint(AppTints.green);
+    final onCard = tight ? theme.colorScheme.onErrorContainer : readableOn(card);
     return AppSurfaceCard(
-      color: tight ? theme.colorScheme.errorContainer : AppTints.green,
+      color: card,
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Icon(tight ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded, color: tight ? theme.colorScheme.error : theme.colorScheme.primary),
+          Icon(tight ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
+              color: tight ? theme.colorScheme.error : onCard),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -302,7 +315,7 @@ class _PaceNote extends StatelessWidget {
                   : tight
                       ? '$remaining modules restants, jusqu’à $heavy le même jour : le rythme est serré. Ajoute des jours d’étude dans les réglages.'
                       : '$remaining module${remaining > 1 ? 's' : ''} restant${remaining > 1 ? 's' : ''}, au maximum $heavy par jour : le rythme est tenable.',
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.9)),
             ),
           ),
         ],

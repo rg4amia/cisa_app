@@ -51,15 +51,16 @@ class QuizPage extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           FadeSlideIn(
-            child: AppSurfaceCard(
-              color: AppTints.blue,
+            child: Builder(
+              builder: (context) {
+                final card = context.tint(AppTints.blue);
+                final onCard = readableOn(card);
+                return AppSurfaceCard(
+              color: card,
               radius: 28,
               padding: const EdgeInsets.all(20),
               onTap: () => _startExam(context),
-              child: Builder(
-                builder: (context) {
-                  final onCard = readableOn(AppTints.blue);
-                  return Column(
+              child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -88,16 +89,20 @@ class QuizPage extends StatelessWidget {
                         ],
                       ),
                     ],
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 12),
           FadeSlideIn(
             delay: const Duration(milliseconds: 60),
-            child: AppSurfaceCard(
-              color: AppTints.green,
+            child: Builder(
+              builder: (context) {
+                final card = context.tint(AppTints.green);
+                final onCard = readableOn(card);
+                return AppSurfaceCard(
+              color: card,
               radius: 24,
               padding: const EdgeInsets.all(16),
               onTap: () => QuizSessionPage.open(
@@ -107,22 +112,24 @@ class QuizPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_rounded, color: readableOn(AppTints.green)),
+                  Icon(Icons.bolt_rounded, color: onCard),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Mini-examen', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(AppTints.green))),
+                        Text('Mini-examen', style: theme.textTheme.titleMedium?.copyWith(color: onCard)),
                         Text(
                           mock == null ? '20 questions, correction immédiate' : '20 questions · meilleur ${mock.best} %',
-                          style: theme.textTheme.bodySmall?.copyWith(color: readableOn(AppTints.green).withValues(alpha: 0.82)),
+                          style: theme.textTheme.bodySmall?.copyWith(color: onCard.withValues(alpha: 0.82)),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
+            );
+              },
             ),
           ),
           const SizedBox(height: 16),
@@ -184,12 +191,14 @@ class _DomainBlock extends StatelessWidget {
     final score = quiz.domainScore(domain);
     final attempted = quiz.attemptedIn(domain);
 
+    final card = context.tint(domain.color);
+    final onCard = readableOn(card);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: domain.color, borderRadius: BorderRadius.circular(28)),
+          decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(28)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -202,10 +211,10 @@ class _DomainBlock extends StatelessWidget {
                       children: [
                         Text(
                           domain.weight == null ? domain.short : '${domain.short} · ${domain.weight}',
-                          style: theme.textTheme.labelMedium?.copyWith(color: readableOn(domain.color), letterSpacing: 0.6),
+                          style: theme.textTheme.labelMedium?.copyWith(color: onCard, letterSpacing: 0.6),
                         ),
                         const SizedBox(height: 2),
-                        Text(domain.name, style: theme.textTheme.titleMedium?.copyWith(height: 1.25, color: readableOn(domain.color))),
+                        Text(domain.name, style: theme.textTheme.titleMedium?.copyWith(height: 1.25, color: onCard)),
                       ],
                     ),
                   ),
@@ -213,8 +222,8 @@ class _DomainBlock extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(score == null ? '—' : '$score %', style: theme.textTheme.headlineMedium?.copyWith(color: readableOn(domain.color))),
-                      Text('note', style: theme.textTheme.labelMedium?.copyWith(color: readableOn(domain.color))),
+                      Text(score == null ? '—' : '$score %', style: theme.textTheme.headlineMedium?.copyWith(color: onCard)),
+                      Text('note', style: theme.textTheme.labelMedium?.copyWith(color: onCard)),
                     ],
                   ),
                 ],
@@ -230,13 +239,15 @@ class _DomainBlock extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text('$attempted / ${modules.length} modules testés', style: theme.textTheme.bodyMedium),
+                    child: Text('$attempted / ${modules.length} modules testés',
+                        style: theme.textTheme.bodyMedium?.copyWith(color: onCard.withValues(alpha: 0.86))),
                   ),
                   TextButton.icon(
                     onPressed: () => QuizSessionPage.open(
                       title: domain.short == 'Socle' ? 'Socle' : '${domain.short} · mix',
                       questions: quiz.mixed(count: 15, modules: modules),
                     ),
+                    style: TextButton.styleFrom(foregroundColor: onCard),
                     icon: const Icon(Icons.shuffle_rounded, size: 18),
                     label: const Text('Mix 15'),
                   ),
@@ -277,13 +288,16 @@ class _ModuleQuizRow extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: domain.color, shape: BoxShape.circle),
-                  child: Text('$module', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(domain.color))),
-                ),
+                Builder(builder: (context) {
+                  final badge = context.tint(domain.color);
+                  return Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: badge, shape: BoxShape.circle),
+                    child: Text('$module', style: theme.textTheme.titleMedium?.copyWith(color: readableOn(badge))),
+                  );
+                }),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge),
@@ -333,9 +347,12 @@ class _QuizAction extends StatelessWidget {
     final theme = Theme.of(context);
     final r = result;
     final passed = r != null && r.best >= QuizController.passPct;
+    final fill = r == null ? theme.colorScheme.surface : (passed ? context.okFill : context.koFill);
+    final fg = r == null ? theme.colorScheme.onSurface : (passed ? context.okLine : context.koLine);
     return Material(
-      color: r == null ? theme.colorScheme.surface : (passed ? const Color(0xFFD5F0DD) : const Color(0xFFF8DAD3)),
+      color: fill,
       borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -344,12 +361,12 @@ class _QuizAction extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431))), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               if (r == null)
-                Icon(Icons.play_arrow_rounded, size: 18, color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431)))
+                Icon(Icons.play_arrow_rounded, size: 18, color: fg)
               else
-                Text('${r.best} %', style: theme.textTheme.labelLarge?.copyWith(color: r == null ? theme.colorScheme.onSurface : (passed ? const Color(0xFF1F5C3B) : const Color(0xFF7A2431)))),
+                Text('${r.best} %', style: theme.textTheme.labelLarge?.copyWith(color: fg)),
             ],
           ),
         ),
