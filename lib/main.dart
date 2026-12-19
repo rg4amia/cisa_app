@@ -61,6 +61,7 @@ Uri? _generateClerkRedirectUri(BuildContext context, clerk.Strategy strategy) {
 }
 
 Uri? _handleClerkDeepLink(Uri uri) {
+  debugPrint('[Clerk] deep link reçu: $uri');
   if (uri.scheme == _clerkRedirectScheme &&
       uri.host == _clerkRedirectHost &&
       (uri.path == _clerkOauthPath || uri.path == _clerkEmailLinkPath)) {
