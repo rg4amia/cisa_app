@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 
 import '../../widgets/app_components.dart';
@@ -53,14 +54,22 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
     super.dispose();
   }
 
-  void _zoom(double delta) =>
-      setState(() => _scale = (_scale + delta).clamp(0.9, 1.4));
+  void _zoom(double delta) {
+    final next = (_scale + delta).clamp(0.9, 1.4);
+    if (next == _scale) return;
+    HapticFeedback.selectionClick();
+    setState(() => _scale = next);
+  }
 
-  void _go(int i) => _pageController.animateToPage(
-    i,
-    duration: const Duration(milliseconds: 320),
-    curve: Curves.easeOutCubic,
-  );
+  void _go(int i) {
+    if (i < 0 || !_pageController.hasClients) return;
+    HapticFeedback.selectionClick();
+    _pageController.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   List<_Step> _steps(List<CourseStep> course, CisaDomain domain) {
     final module = widget.module;
@@ -105,63 +114,69 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
     final module = widget.module;
     final domain = CisaDomain.forModule(module.module);
 
-    return Scaffold(
-      body: SafeArea(
-        child: AppGridBackground(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: FutureBuilder<List<CourseStep>>(
-                future: _course,
-                builder: (context, snap) {
-                  if (snap.hasError) {
-                    return const Center(
-                      child: Text('Contenu du cours indisponible.'),
-                    );
-                  }
-                  if (!snap.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final steps = _steps(snap.data!, domain);
-                  final last = steps.length - 1;
-                  return Column(
-                    children: [
-                      _TopBar(
-                        index: _index,
-                        total: steps.length,
-                        accent: domain.color,
-                        title: steps[_index].title,
-                        scale: _scale,
-                        onZoom: _zoom,
-                      ),
-                      Expanded(
-                        child: MediaQuery(
-                          data: MediaQuery.of(
-                            context,
-                          ).copyWith(textScaler: TextScaler.linear(_scale)),
-                          child: PageView.builder(
-                            controller: _pageController,
-                            itemCount: steps.length,
-                            onPageChanged: (i) => setState(() => _index = i),
-                            itemBuilder: (context, i) => _StepPage(
-                              key: PageStorageKey('step-$i'),
-                              step: steps[i],
-                              showHeader: i != 0 && i != last,
-                              number: i,
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index > 0) _go(_index - 1);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: AppGridBackground(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: FutureBuilder<List<CourseStep>>(
+                  future: _course,
+                  builder: (context, snap) {
+                    if (snap.hasError) {
+                      return const Center(
+                        child: Text('Contenu du cours indisponible.'),
+                      );
+                    }
+                    if (!snap.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final steps = _steps(snap.data!, domain);
+                    final last = steps.length - 1;
+                    return Column(
+                      children: [
+                        _TopBar(
+                          index: _index,
+                          total: steps.length,
+                          accent: domain.color,
+                          title: steps[_index].title,
+                          scale: _scale,
+                          onZoom: _zoom,
+                        ),
+                        Expanded(
+                          child: MediaQuery(
+                            data: MediaQuery.of(
+                              context,
+                            ).copyWith(textScaler: TextScaler.linear(_scale)),
+                            child: PageView.builder(
+                              controller: _pageController,
+                              itemCount: steps.length,
+                              onPageChanged: (i) => setState(() => _index = i),
+                              itemBuilder: (context, i) => _StepPage(
+                                key: PageStorageKey('step-$i'),
+                                step: steps[i],
+                                showHeader: i != 0 && i != last,
+                                number: i,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      _BottomNav(
-                        index: _index,
-                        last: last,
-                        steps: steps,
-                        onGo: _go,
-                        onBack: Get.back,
-                      ),
-                    ],
-                  );
-                },
+                        _BottomNav(
+                          index: _index,
+                          last: last,
+                          steps: steps,
+                          onGo: _go,
+                          onBack: Get.back,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -235,12 +250,14 @@ class _TopBar extends StatelessWidget {
                 icon: Icons.text_decrease_rounded,
                 onTap: () => onZoom(-0.1),
                 enabled: scale > 0.95,
+                label: 'Réduire le texte',
               ),
               const SizedBox(width: 6),
               _ZoomButton(
                 icon: Icons.text_increase_rounded,
                 onTap: () => onZoom(0.1),
                 enabled: scale < 1.35,
+                label: 'Agrandir le texte',
               ),
             ],
           ),
@@ -336,37 +353,64 @@ class _BottomNav extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (index > 0)
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 42),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                visualDensity: VisualDensity.compact,
-              ),
+          if (index > 0) ...[
+            IconButton.outlined(
               onPressed: () => onGo(index - 1),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Précédent'),
-            )
-          else
-            const SizedBox(width: 0),
-          const SizedBox(width: 8),
+              tooltip: 'Étape précédente',
+              style: IconButton.styleFrom(minimumSize: const Size(48, 52)),
+            ),
+            const SizedBox(width: 8),
+          ],
           Expanded(
-            child: FilledButton.icon(
+            child: FilledButton(
               style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 42),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                visualDensity: VisualDensity.compact,
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
               onPressed: isLast ? onBack : () => onGo(index + 1),
-              iconAlignment: IconAlignment.end,
-              icon: Icon(
-                isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
-              ),
-              label: Text(
-                isLast ? 'Terminer' : 'Suivant · ${steps[index + 1].title}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: isLast
+                  ? const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.check_rounded),
+                        SizedBox(width: 8),
+                        Text('Terminer le module'),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Suivant',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: theme.colorScheme.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.15,
+                                ),
+                              ),
+                              Text(
+                                steps[index + 1].title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onPrimary.withValues(
+                                    alpha: 0.82,
+                                  ),
+                                  height: 1.25,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded),
+                      ],
+                    ),
             ),
           ),
         ],
@@ -435,11 +479,13 @@ class _ZoomButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.enabled,
+    required this.label,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final bool enabled;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +493,7 @@ class _ZoomButton extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       onPressed: enabled ? onTap : null,
       icon: Icon(icon),
-      tooltip: 'Taille du texte',
+      tooltip: label,
     );
   }
 }
@@ -775,7 +821,9 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bg = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.88);
+    final bg = theme.colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.88,
+    );
     final onBg = readableOn(theme.colorScheme.surfaceContainerHighest);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -792,9 +840,7 @@ class _Pill extends StatelessWidget {
           ],
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onBg,
-            ),
+            style: theme.textTheme.labelMedium?.copyWith(color: onBg),
           ),
         ],
       ),

@@ -33,11 +33,16 @@ extension AppAdaptiveColors on BuildContext {
   }
 
   /// Semantic success / error colors that stay readable in both modes.
-  Color get okLine => isDark ? const Color(0xFF5FD69A) : const Color(0xFF2E9E6B);
-  Color get okFill => isDark ? const Color(0xFF173A2B) : const Color(0xFFD5F0DD);
-  Color get koLine => isDark ? const Color(0xFFFF8E7C) : const Color(0xFFB3182D);
-  Color get koFill => isDark ? const Color(0xFF3E211D) : const Color(0xFFF8DAD3);
-  Color get alertLine => isDark ? const Color(0xFFF0B44C) : const Color(0xFFB97A12);
+  Color get okLine =>
+      isDark ? const Color(0xFF5FD69A) : const Color(0xFF2E9E6B);
+  Color get okFill =>
+      isDark ? const Color(0xFF173A2B) : const Color(0xFFD5F0DD);
+  Color get koLine =>
+      isDark ? const Color(0xFFFF8E7C) : const Color(0xFFB3182D);
+  Color get koFill =>
+      isDark ? const Color(0xFF3E211D) : const Color(0xFFF8DAD3);
+  Color get alertLine =>
+      isDark ? const Color(0xFFF0B44C) : const Color(0xFFB97A12);
 }
 
 /// Faint square grid drawn behind every page.
@@ -99,8 +104,13 @@ class AppTile extends StatelessWidget {
     final theme = Theme.of(context);
     final background = color ?? theme.colorScheme.surfaceContainerHighest;
     final onBackground = readableOn(background);
+    // Grow with the text scale so large fonts do not overflow the tile.
+    final textFactor = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final tileHeight = height == null
+        ? null
+        : height! * textFactor.clamp(1.0, 1.9).toDouble();
     return SizedBox(
-      height: height,
+      height: tileHeight,
       child: AppSurfaceCard(
         color: background,
         radius: 28,
@@ -113,13 +123,21 @@ class AppTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.titleLarge?.copyWith(color: onBackground),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: onBackground,
+                  ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: onBackground.withValues(alpha: 0.82)),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: onBackground.withValues(alpha: 0.82),
+                    ),
                   ),
                 ],
               ],
@@ -128,7 +146,11 @@ class AppTile extends StatelessWidget {
               Positioned(
                 right: 0,
                 bottom: 0,
-                child: Icon(icon, size: 44, color: onBackground.withValues(alpha: 0.55)),
+                child: Icon(
+                  icon,
+                  size: 44,
+                  color: onBackground.withValues(alpha: 0.55),
+                ),
               ),
           ],
         ),
@@ -139,7 +161,12 @@ class AppTile extends StatelessWidget {
 
 /// Pill chip: dark when selected, soft grey otherwise.
 class AppPillChip extends StatelessWidget {
-  const AppPillChip({super.key, required this.label, required this.selected, required this.onTap});
+  const AppPillChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -149,7 +176,9 @@ class AppPillChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: selected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest,
+      color: selected
+          ? theme.colorScheme.primary
+          : theme.colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
@@ -159,7 +188,9 @@ class AppPillChip extends StatelessWidget {
           child: Text(
             label,
             style: theme.textTheme.labelLarge?.copyWith(
-              color: selected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+              color: selected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
             ),
           ),
         ),
@@ -217,35 +248,47 @@ class AppFloatingNavBar extends StatelessWidget {
                   label: items[i].label,
                   excludeSemantics: true,
                   child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onChanged(i);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      color: i == index ? theme.colorScheme.surfaceContainerHighest : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(items[i].icon, size: 24, color: i == index ? primary : theme.colorScheme.onSurfaceVariant),
-                        const SizedBox(height: 2),
-                        Text(
-                          items[i].label,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontSize: 11,
-                            color: i == index ? primary : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onChanged(i);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: i == index
+                            ? theme.colorScheme.surfaceContainerHighest
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            items[i].icon,
+                            size: 24,
+                            color: i == index
+                                ? primary
+                                : theme.colorScheme.onSurfaceVariant,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            items[i].label,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontSize: 11,
+                              color: i == index
+                                  ? primary
+                                  : theme.colorScheme.onSurfaceVariant,
+                              fontWeight: i == index
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ),
               ),
           ],
@@ -256,7 +299,12 @@ class AppFloatingNavBar extends StatelessWidget {
 }
 
 class AppPageHeader extends StatelessWidget {
-  const AppPageHeader({super.key, required this.title, this.subtitle, this.trailing});
+  const AppPageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
 
   final String title;
   final String? subtitle;
@@ -267,10 +315,7 @@ class AppPageHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final trailingWidget = trailing == null
         ? const SizedBox.shrink()
-        : Align(
-            alignment: Alignment.centerRight,
-            child: trailing!,
-          );
+        : Align(alignment: Alignment.centerRight, child: trailing!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +326,9 @@ class AppPageHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             subtitle!,
-            style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -321,7 +368,9 @@ class AppSurfaceCard extends StatelessWidget {
         color: background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: border == null ? BorderSide.none : BorderSide(color: border, width: 1.4),
+          side: border == null
+              ? BorderSide.none
+              : BorderSide(color: border, width: 1.4),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -334,7 +383,13 @@ class AppSurfaceCard extends StatelessWidget {
 }
 
 class AppFeatureCard extends StatelessWidget {
-  const AppFeatureCard({super.key, required this.title, required this.subtitle, required this.icon, this.onTap});
+  const AppFeatureCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.onTap,
+  });
 
   final String title;
   final String subtitle;
@@ -368,7 +423,9 @@ class AppFeatureCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -406,7 +463,11 @@ class AppSectionTitle extends StatelessWidget {
 }
 
 class AppBullet extends StatelessWidget {
-  const AppBullet({super.key, required this.text, this.icon = Icons.check_rounded});
+  const AppBullet({
+    super.key,
+    required this.text,
+    this.icon = Icons.check_rounded,
+  });
 
   final String text;
   final IconData icon;
@@ -433,7 +494,9 @@ class AppBullet extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurface),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
             ),
           ),
         ],
@@ -457,7 +520,9 @@ class AppChoiceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = selected ? theme.colorScheme.primary.withValues(alpha: 0.08) : theme.colorScheme.surfaceContainerHighest;
+    final background = selected
+        ? theme.colorScheme.primary.withValues(alpha: 0.08)
+        : theme.colorScheme.surfaceContainerHighest;
     final border = selected ? theme.colorScheme.primary : null;
 
     return AppSurfaceCard(
@@ -477,7 +542,8 @@ class AppChoiceButton extends StatelessWidget {
               ),
             ),
           ),
-          if (selected) Icon(Icons.check_circle, color: theme.colorScheme.primary),
+          if (selected)
+            Icon(Icons.check_circle, color: theme.colorScheme.primary),
         ],
       ),
     );
@@ -542,10 +608,16 @@ class FadeSlideIn extends StatefulWidget {
   State<FadeSlideIn> createState() => _FadeSlideInState();
 }
 
-class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
-  late final Animation<double> _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+class _FadeSlideInState extends State<FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   void initState() {

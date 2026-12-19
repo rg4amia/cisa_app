@@ -372,7 +372,9 @@ class _SectionBody extends StatelessWidget {
 
     final callout = _callout(title);
     if (callout != null) {
-      final fill = context.isDark ? context.tint(callout.color) : callout.color.withValues(alpha: 0.5);
+      final fill = context.isDark
+          ? context.tint(callout.color)
+          : callout.color.withValues(alpha: 0.5);
       final onFill = context.isDark ? readableOn(fill) : null;
       return Container(
         width: double.infinity,
@@ -387,10 +389,17 @@ class _SectionBody extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(callout.icon, size: 20, color: onFill ?? theme.colorScheme.primary),
+                Icon(
+                  callout.icon,
+                  size: 20,
+                  color: onFill ?? theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(color: onFill)),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(color: onFill),
+                  ),
                 ),
               ],
             ),
@@ -650,20 +659,47 @@ class _CourseTable extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 16),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.colorScheme.outline),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(15),
-          child: wide
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: table,
-                )
-              : table,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (wide)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.swipe_rounded,
+                    size: 15,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Faites glisser le tableau pour voir toutes les colonnes',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: theme.colorScheme.outline),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: wide
+                  ? SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: table,
+                    )
+                  : table,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -16,10 +16,16 @@ class SettingsController extends GetxController {
   /// Font choices: label -> Google Fonts family name.
   static const fonts = <String, String>{
     'Figtree': 'Figtree',
+    'Outfit': 'Outfit',
     'Inter': 'Inter',
+    'Nunito': 'Nunito',
+    'Sora': 'Sora',
+    'Manrope': 'Manrope',
     'Lora (serif)': 'Lora',
-    'Atkinson (lisibilité)': 'Atkinson Hyperlegible',
     'Merriweather (serif)': 'Merriweather',
+    'Atkinson (lisibilité)': 'Atkinson Hyperlegible',
+    'Fira Code (mono)': 'Fira Code',
+    'JetBrains Mono (mono)': 'JetBrains Mono',
   };
 
   final themeMode = ThemeMode.system.obs;
@@ -39,10 +45,10 @@ class SettingsController extends GetxController {
   }
 
   String get themeLabel => switch (themeMode.value) {
-        ThemeMode.light => 'Clair',
-        ThemeMode.dark => 'Sombre',
-        ThemeMode.system => 'Automatique',
-      };
+    ThemeMode.light => 'Clair',
+    ThemeMode.dark => 'Sombre',
+    ThemeMode.system => 'Automatique',
+  };
 
   Future<void> _save(Future<void> Function(SharedPreferences p) fn) async {
     try {
@@ -72,7 +78,29 @@ class SettingsController extends GetxController {
     if (!next.remove(day)) next.add(day);
     if (next.isEmpty) return;
     studyDays.assignAll(next);
-    await _save((p) => p.setStringList(_daysKey, (next.toList()..sort()).map((e) => '$e').toList()));
+    await _save(
+      (p) => p.setStringList(
+        _daysKey,
+        (next.toList()..sort()).map((e) => '$e').toList(),
+      ),
+    );
+    await _reschedule();
+  }
+
+  /// Replaces the study days at once (used by the presets).
+  Future<void> setDays(Set<int> days) async {
+    final next = days.where((d) => d >= 1 && d <= 7).toSet();
+    if (next.isEmpty ||
+        (next.length == studyDays.length && next.containsAll(studyDays))) {
+      return;
+    }
+    studyDays.assignAll(next);
+    await _save(
+      (p) => p.setStringList(
+        _daysKey,
+        (next.toList()..sort()).map((e) => '$e').toList(),
+      ),
+    );
     await _reschedule();
   }
 
@@ -99,16 +127,25 @@ class SettingsController extends GetxController {
   Future<void> applySnapshot(Map<String, dynamic> snapshot) async {
     final savedTheme = snapshot['themeMode'] as String?;
     if (savedTheme != null) {
-      themeMode.value = ThemeMode.values.firstWhere((m) => m.name == savedTheme, orElse: () => ThemeMode.system);
+      themeMode.value = ThemeMode.values.firstWhere(
+        (m) => m.name == savedTheme,
+        orElse: () => ThemeMode.system,
+      );
     }
     final savedFont = snapshot['fontFamily'] as String?;
     if (savedFont != null && fonts.containsValue(savedFont)) {
       fontFamily.value = savedFont;
     }
     final savedScale = snapshot['textScale'];
-    if (savedScale is num) textScale.value = savedScale.toDouble().clamp(0.8, 1.5);
+    if (savedScale is num) {
+      textScale.value = savedScale.toDouble().clamp(0.8, 1.5);
+    }
     if (snapshot['studyDays'] is List) {
-      final savedDays = (snapshot['studyDays'] as List<dynamic>).whereType<num>().map((e) => e.toInt()).where((d) => d >= 1 && d <= 7).toSet();
+      final savedDays = (snapshot['studyDays'] as List<dynamic>)
+          .whereType<num>()
+          .map((e) => e.toInt())
+          .where((d) => d >= 1 && d <= 7)
+          .toSet();
       studyDays.assignAll(savedDays);
     }
     final reminderOn = snapshot['reminderEnabled'];
@@ -121,11 +158,17 @@ class SettingsController extends GetxController {
 
     await _save((p) async {
       await p.setString(_themeKey, themeMode.value.name);
-      await p.setStringList(_daysKey, (studyDays.toList()..sort()).map((e) => '$e').toList());
+      await p.setStringList(
+        _daysKey,
+        (studyDays.toList()..sort()).map((e) => '$e').toList(),
+      );
       await p.setString(_fontKey, fontFamily.value);
       await p.setDouble(_scaleKey, textScale.value);
       await p.setBool(_reminderOnKey, reminderEnabled.value);
-      await p.setInt(_reminderTimeKey, reminderTime.value.hour * 60 + reminderTime.value.minute);
+      await p.setInt(
+        _reminderTimeKey,
+        reminderTime.value.hour * 60 + reminderTime.value.minute,
+      );
     });
     if (reminderEnabled.value) {
       await _reschedule();
@@ -134,10 +177,10 @@ class SettingsController extends GetxController {
   }
 
   Future<void> _reschedule() => ReminderService.instance.schedule(
-        enabled: reminderEnabled.value,
-        time: reminderTime.value,
-        days: studyDays.toSet(),
-      );
+    enabled: reminderEnabled.value,
+    time: reminderTime.value,
+    days: studyDays.toSet(),
+  );
 
   Future<void> _refreshEveningReminder() async {
     if (!Get.isRegistered<ActivityController>()) return;
@@ -155,15 +198,25 @@ class SettingsController extends GetxController {
     try {
       final p = await SharedPreferences.getInstance();
       final saved = p.getString(_themeKey);
-      themeMode.value = ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.system);
-      final days = p.getStringList(_daysKey)?.map(int.tryParse).whereType<int>().where((d) => d >= 1 && d <= 7).toSet();
+      themeMode.value = ThemeMode.values.firstWhere(
+        (m) => m.name == saved,
+        orElse: () => ThemeMode.system,
+      );
+      final days = p
+          .getStringList(_daysKey)
+          ?.map(int.tryParse)
+          .whereType<int>()
+          .where((d) => d >= 1 && d <= 7)
+          .toSet();
       if (days != null && days.isNotEmpty) studyDays.assignAll(days);
       final font = p.getString(_fontKey);
       if (font != null && fonts.containsValue(font)) fontFamily.value = font;
       textScale.value = (p.getDouble(_scaleKey) ?? 1.0).clamp(0.8, 1.5);
       reminderEnabled.value = p.getBool(_reminderOnKey) ?? false;
       final m = p.getInt(_reminderTimeKey);
-      if (m != null) reminderTime.value = TimeOfDay(hour: m ~/ 60, minute: m % 60);
+      if (m != null) {
+        reminderTime.value = TimeOfDay(hour: m ~/ 60, minute: m % 60);
+      }
     } catch (_) {
       themeMode.value = ThemeMode.system;
     } finally {
