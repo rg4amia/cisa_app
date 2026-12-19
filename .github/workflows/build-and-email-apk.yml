@@ -50,7 +50,7 @@ jobs:
           path: artifacts/my-cisa.apk
           if-no-files-found: error
 
-      - name: Send download link by email with Resend
+      - name: Send split APK parts by email with Resend
         shell: bash
         env:
           RESEND_TO_EMAIL: ${{ secrets.RESEND_TO_EMAIL }}
@@ -58,16 +58,21 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 - <<'PY'
+          import base64
           import json
+          import math
           import os
           import sys
           import urllib.error
           import urllib.request
+          from pathlib import Path
           
           api_key = os.environ['RESEND_API_KEY'].strip()
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
           run_url = os.environ['RUN_URL'].strip()
           from_email = 'onboarding@resend.dev'
+          apk_path = Path('artifacts/my-cisa.apk')
+          chunk_size = 10 * 1024 * 1024
           
           if not api_key:
               raise SystemExit('RESEND_API_KEY is empty')
@@ -75,31 +80,72 @@ jobs:
               raise SystemExit('RESEND_TO_EMAIL is empty')
           if not run_url:
               raise SystemExit('RUN_URL is empty')
+          if not apk_path.exists():
+              raise SystemExit('APK artifact not found')
           
-          payload = {
-              'from': from_email,
-              'to': [to_email],
-              'subject': 'my-cisa.apk',
-              'text': f'Your APK is ready. Download it from the GitHub Actions run: {run_url}',
-          }
+          apk_bytes = apk_path.read_bytes()
+          total_parts = max(1, math.ceil(len(apk_bytes) / chunk_size))
+          total_size_mb = len(apk_bytes) / (1024 * 1024)
+          print(f'Sending {len(apk_bytes)} bytes as {total_parts} email part(s) from {apk_path.name}')
+          print(f'Run URL: {run_url}')
           
-          request = urllib.request.Request(
-              'https://api.resend.com/emails',
-              data=json.dumps(payload).encode('utf-8'),
-              headers={
-                  'Authorization': f'Bearer {api_key}',
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                  'User-Agent': 'my-cisa-workflow/1.0',
-              },
-              method='POST',
-          )
+          def send_email(subject: str, body: str, filename: str, content_bytes: bytes) -> None:
+              payload = {
+                  'from': from_email,
+                  'to': [to_email],
+                  'subject': subject,
+                  'text': body,
+                  'attachments': [
+                      {
+                          'filename': filename,
+                          'content': base64.b64encode(content_bytes).decode('ascii'),
+                      }
+                  ],
+              }
+              request = urllib.request.Request(
+                  'https://api.resend.com/emails',
+                  data=json.dumps(payload).encode('utf-8'),
+                  headers={
+                      'Authorization': f'Bearer {api_key}',
+                      'Content-Type': 'application/json',
+                      'Accept': 'application/json',
+                      'User-Agent': 'my-cisa-workflow/1.0',
+                  },
+                  method='POST',
+              )
+              try:
+                  with urllib.request.urlopen(request) as response:
+                      sys.stdout.write(response.read().decode('utf-8'))
+                      sys.stdout.write('\n')
+              except urllib.error.HTTPError as error:
+                  body = error.read().decode('utf-8', errors='replace')
+                  sys.stderr.write(body + '\n')
+                  raise SystemExit(error.code)
           
-          try:
-              with urllib.request.urlopen(request) as response:
-                  sys.stdout.write(response.read().decode('utf-8'))
-          except urllib.error.HTTPError as error:
-              body = error.read().decode('utf-8', errors='replace')
-              sys.stderr.write(body + '\n')
-              raise SystemExit(error.code)
+          if total_parts == 1:
+              send_email(
+                  subject='my-cisa.apk part 1/1',
+                  body=(
+                      f'APK part 1/1 is attached. Download link for the full build: {run_url}. '
+                      f'APK size: {total_size_mb:.2f} MB.'
+                  ),
+                  filename='my-cisa.apk.part01',
+                  content_bytes=apk_bytes,
+              )
+          else:
+              for index in range(total_parts):
+                  start = index * chunk_size
+                  end = min(len(apk_bytes), start + chunk_size)
+                  part = apk_bytes[start:end]
+                  part_number = index + 1
+                  send_email(
+                      subject=f'my-cisa.apk part {part_number}/{total_parts}',
+                      body=(
+                          f'APK part {part_number}/{total_parts} is attached. '
+                          f'Download link for the full build: {run_url}. '
+                          f'Chunk size target: {chunk_size // (1024 * 1024)} MB.'
+                      ),
+                      filename=f'my-cisa.apk.part{part_number:02d}-of-{total_parts:02d}',
+                      content_bytes=part,
+                  )
           PY
