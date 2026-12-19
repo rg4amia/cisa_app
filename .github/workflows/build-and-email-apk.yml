@@ -1,0 +1,101 @@
+name: Build and email APK
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-send-apk:
+    runs-on: ubuntu-latest
+    env:
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_TO_EMAIL: ${{ secrets.RESEND_TO_EMAIL }}
+      RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create .env for build
+        shell: bash
+        run: |
+          cat > .env <<'EOF'
+          CLERK_PUBLISHABLE_KEY=${{ secrets.CLERK_PUBLISHABLE_KEY }}
+          EOF
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release --dart-define-from-file=.env
+
+      - name: Rename APK artifact
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp build/app/outputs/flutter-apk/app-release.apk artifacts/my-cisa.apk
+
+      - name: Send APK by email with Resend
+        shell: bash
+        env:
+          RESEND_TO_EMAIL: ${{ secrets.RESEND_TO_EMAIL }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+          
+          api_key = os.environ['RESEND_API_KEY'].strip()
+          to_email = os.environ['RESEND_TO_EMAIL'].strip()
+          from_email = os.environ['RESEND_FROM_EMAIL'].strip()
+          apk_path = Path('artifacts/my-cisa.apk')
+          
+          if not api_key:
+              raise SystemExit('RESEND_API_KEY is empty')
+          if not to_email:
+              raise SystemExit('RESEND_TO_EMAIL is empty')
+          if not from_email:
+              raise SystemExit('RESEND_FROM_EMAIL is empty')
+          if not apk_path.exists():
+              raise SystemExit('APK artifact not found')
+          
+          attachment = apk_path.read_bytes()
+          payload = {
+              'from': from_email,
+              'to': [to_email],
+              'subject': 'my-cisa.apk',
+              'text': 'L’APK compilé est en pièce jointe.',
+              'attachments': [
+                  {
+                      'filename': 'my-cisa.apk',
+                      'content': base64.b64encode(attachment).decode('ascii'),
+                  }
+              ],
+          }
+          
+          request = urllib.request.Request(
+              'https://api.resend.com/emails',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={
+                  'Authorization': f'Bearer {api_key}',
+                  'Content-Type': 'application/json',
+              },
+              method='POST',
+          )
+          
+          with urllib.request.urlopen(request) as response:
+              print(response.read().decode('utf-8'))
+          PY
