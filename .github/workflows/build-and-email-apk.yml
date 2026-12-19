@@ -14,7 +14,6 @@ jobs:
     env:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       RESEND_TO_EMAIL: ${{ secrets.RESEND_TO_EMAIL }}
-      RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
 
     steps:
       - name: Checkout repository
@@ -48,7 +47,6 @@ jobs:
         shell: bash
         env:
           RESEND_TO_EMAIL: ${{ secrets.RESEND_TO_EMAIL }}
-          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           python3 - <<'PY'
@@ -62,7 +60,7 @@ jobs:
           
           api_key = os.environ['RESEND_API_KEY'].strip()
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
-          from_email = os.environ.get('RESEND_FROM_EMAIL', '').strip() or 'onboarding@resend.dev'
+          from_email = 'onboarding@resend.dev'
           apk_path = Path('artifacts/my-cisa.apk')
           
           if not api_key:
