@@ -58,7 +58,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ARTIFACT_URL: ${{ steps.upload_apk.outputs.artifact-url }}
-          ARTIFACT_NAME: ${{ steps.upload_apk.outputs.artifact-name }}
+          ARTIFACT_NAME: my-cisa-apk
         run: |
           python3 - <<'PY'
           import base64
