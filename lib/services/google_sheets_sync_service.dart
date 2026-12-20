@@ -85,7 +85,12 @@ class GoogleSheetsSyncService {
         hops++;
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception('Sheets sync failed: ${response.statusCode}');
+        final body = response.body;
+        final looksLikeGoogleDriveHtml = body.contains('drive.google.com') || body.contains('docs.google.com');
+        final hint = looksLikeGoogleDriveHtml
+            ? ' URL Google Drive/Docs détectée : mets l’URL /exec du web app Apps Script dans GOOGLE_SHEETS_WEBAPP_URL.'
+            : '';
+        throw Exception('Sheets sync failed: ${response.statusCode} body=$body$hint');
       }
       return response;
     } finally {
