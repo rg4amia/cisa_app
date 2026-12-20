@@ -51,31 +51,39 @@ jobs:
           path: artifacts/my-cisa.apk
           if-no-files-found: error
 
-      - name: Send APK run link by email with Resend
+      - name: Send APK by email with Resend
         shell: bash
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 - <<'PY'
+          import base64
           import json
           import os
           import sys
           import urllib.error
           import urllib.request
+          from pathlib import Path
 
           api_key = os.environ['RESEND_API_KEY'].strip()
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
           from_email = os.environ['RESEND_FROM_ADDRESS'].strip()
           run_url = os.environ['RUN_URL'].strip()
+          apk_path = Path('artifacts/my-cisa.apk')
 
           if not api_key:
               raise SystemExit('RESEND_API_KEY is empty')
           if not to_email:
               raise SystemExit('RESEND_TO_EMAIL is empty')
+          if not from_email:
+              raise SystemExit('RESEND_FROM_ADDRESS is empty')
           if not run_url:
               raise SystemExit('RUN_URL is empty')
+          if not apk_path.exists():
+              raise SystemExit('APK artifact not found')
 
+          apk_bytes = apk_path.read_bytes()
           payload = {
               'from': from_email,
               'to': [to_email],
@@ -83,8 +91,14 @@ jobs:
               'text': (
                   'The APK build is ready. '
                   f'Download it from the GitHub Actions run: {run_url}. '
-                  'The APK artifact is uploaded as my-cisa-apk.'
+                  'The APK is attached to this email.'
               ),
+              'attachments': [
+                  {
+                      'filename': 'my-cisa.apk',
+                      'content': base64.b64encode(apk_bytes).decode('ascii'),
+                  }
+              ],
           }
           request = urllib.request.Request(
               'https://api.resend.com/emails',
