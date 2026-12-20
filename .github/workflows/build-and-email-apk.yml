@@ -45,6 +45,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk artifacts/my-cisa.apk
 
       - name: Upload APK artifact
+        id: upload_apk
         uses: actions/upload-artifact@v7.0.2
         with:
           name: my-cisa-apk
@@ -56,6 +57,8 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload_apk.outputs.artifact-url }}
+          ARTIFACT_NAME: ${{ steps.upload_apk.outputs.artifact-name }}
         run: |
           python3 - <<'PY'
           import base64
@@ -70,7 +73,10 @@ jobs:
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
           from_email = os.environ['RESEND_FROM_ADDRESS'].strip()
           run_url = os.environ['RUN_URL'].strip()
+          artifact_url = os.environ['ARTIFACT_URL'].strip()
+          artifact_name = os.environ['ARTIFACT_NAME'].strip()
           apk_path = Path('artifacts/my-cisa.apk')
+          attachment_limit_bytes = 25 * 1024 * 1024
 
           if not api_key:
               raise SystemExit('RESEND_API_KEY is empty')
@@ -80,6 +86,10 @@ jobs:
               raise SystemExit('RESEND_FROM_ADDRESS is empty')
           if not run_url:
               raise SystemExit('RUN_URL is empty')
+          if not artifact_url:
+              raise SystemExit('ARTIFACT_URL is empty')
+          if not artifact_name:
+              raise SystemExit('ARTIFACT_NAME is empty')
           if not apk_path.exists():
               raise SystemExit('APK artifact not found')
 
@@ -90,16 +100,25 @@ jobs:
               'subject': 'my-cisa.apk is ready',
               'text': (
                   'The APK build is ready. '
-                  f'Download it from the GitHub Actions run: {run_url}. '
-                  'The APK is attached to this email.'
+                  f'Download the file directly here: {artifact_url}. '
+                  f'You can also open the run page: {run_url}. '
+                  f'Artifact name: {artifact_name}.'
               ),
-              'attachments': [
+          }
+
+          if len(apk_bytes) <= attachment_limit_bytes:
+              payload['text'] += ' The APK is attached to this email.'
+              payload['attachments'] = [
                   {
                       'filename': 'my-cisa.apk',
                       'content': base64.b64encode(apk_bytes).decode('ascii'),
                   }
-              ],
-          }
+              ]
+          else:
+              payload['text'] += (
+                  ' The APK is too large to attach by email, so use the direct download link above.'
+              )
+
           request = urllib.request.Request(
               'https://api.resend.com/emails',
               data=json.dumps(payload).encode('utf-8'),
