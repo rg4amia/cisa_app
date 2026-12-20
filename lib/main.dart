@@ -1,5 +1,6 @@
 import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/clerk_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -20,7 +21,7 @@ Future<void> main() async {
   final key = clerkPublishableKey;
 
   ClerkDeepLinks? deepLinks;
-  if (key.isNotEmpty) {
+  if (key.isNotEmpty && !kIsWeb) {
     try {
       deepLinks = await ClerkDeepLinks.start();
     } catch (error) {
@@ -29,7 +30,7 @@ Future<void> main() async {
   }
 
   runApp(
-    key.isEmpty
+    kIsWeb || key.isEmpty
         ? const CisaApp()
         : ClerkAuth(
             config: ClerkAuthConfig(

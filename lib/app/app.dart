@@ -29,7 +29,9 @@ class CisaApp extends StatelessWidget {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(settings.textScale.value),
           ),
-          child: _AppVectorBackground(child: child!),
+          child: _AppVectorBackground(
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
         home: clerkEnabled ? const LoginPage() : const HomePage(),
         initialBinding: clerkEnabled ? null : HomeBinding(),

@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../services/azure_speech_service.dart';
 import '../../widgets/app_components.dart';
 import '../progress/progress_controller.dart';
 import '../quiz/open_eval_page.dart';
@@ -49,7 +51,14 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    WakelockPlus.enable();
+  }
+
+  @override
   void dispose() {
+    WakelockPlus.disable();
     _pageController.dispose();
     super.dispose();
   }
@@ -69,6 +78,70 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  Future<void> _toggleAudio(List<CourseStep> course, CisaDomain domain) async {
+    final text = _audioText(course, domain);
+    if (text.isEmpty) return;
+    try {
+      await AzureSpeechService.instance.toggleSpeak(
+        text: text,
+        label: 'module-${widget.module.module}',
+      );
+      if (mounted) setState(() {});
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Audio indisponible: $error')),
+      );
+    }
+  }
+
+  String _audioText(List<CourseStep> course, CisaDomain domain) {
+    final step = _currentAudioStep(course, domain);
+    return step?.$2.trim() ?? '';
+  }
+
+  (String, String)? _currentAudioStep(List<CourseStep> course, CisaDomain domain) {
+    final module = widget.module;
+    final steps = [
+      ('Présentation', 'Module ${module.module} : ${module.title}. ${domain.short}. ${domain.name}. ${module.summary}'),
+      ('Objectifs', 'Objectifs du module ${module.module}. ${module.goals.join('. ')}.'),
+      ('Points clés et résumé', 'Points clés du module ${module.module}. ${module.keyPoints.join('. ')}. Résumé : ${module.summary}'),
+      for (final step in course)
+        (step.title.isEmpty ? 'Cours' : step.title, _courseToSpeech(step)),
+      ('Conclusion', 'Fin du module ${module.module}. Relis les points clés et passe au quiz quand tu es prêt.'),
+    ];
+    if (_index < 0 || _index >= steps.length) return null;
+    return steps[_index];
+  }
+
+  String _courseToSpeech(CourseStep step) {
+    final parts = <String>[if (step.title.isNotEmpty) step.title];
+    for (final block in step.blocks) {
+      switch (block['t']) {
+        case 'li':
+          parts.add(_inlineToSpeech(block['s'] as List));
+          break;
+        case 'table':
+          final rows = (block['rows'] as List)
+              .map((r) => (r as List).cast<String>())
+              .toList();
+          for (final row in rows) {
+            parts.add(row.join(', '));
+          }
+          break;
+        default:
+          final segs = block['s'] as List;
+          parts.add(_inlineToSpeech(segs));
+          break;
+      }
+    }
+    return parts.join('. ');
+  }
+
+  String _inlineToSpeech(List<dynamic> segs) {
+    return segs.map((s) => (s as List)[0] as String).join().replaceAll(RegExp(r'\s+'), ' ');
   }
 
   List<_Step> _steps(List<CourseStep> course, CisaDomain domain) {
@@ -147,6 +220,8 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
                           title: steps[_index].title,
                           scale: _scale,
                           onZoom: _zoom,
+                          isSpeaking: AzureSpeechService.instance.isSpeaking,
+                          onAudio: () => _toggleAudio(snap.data!, domain),
                         ),
                         Expanded(
                           child: MediaQuery(
@@ -194,6 +269,8 @@ class _TopBar extends StatelessWidget {
     required this.title,
     required this.scale,
     required this.onZoom,
+    required this.isSpeaking,
+    required this.onAudio,
   });
 
   final int index;
@@ -202,6 +279,8 @@ class _TopBar extends StatelessWidget {
   final String title;
   final double scale;
   final void Function(double) onZoom;
+  final bool isSpeaking;
+  final VoidCallback onAudio;
 
   @override
   Widget build(BuildContext context) {
@@ -242,10 +321,26 @@ class _TopBar extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
+              _TopBarAction(
+                icon: isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
+                tooltip: isSpeaking ? 'Arrêter l’audio' : 'Lire cette étape',
+                onTap: onAudio,
+                active: isSpeaking,
+              ),
+              const SizedBox(width: 6),
               _ZoomButton(
                 icon: Icons.text_decrease_rounded,
                 onTap: () => onZoom(-0.1),
@@ -263,6 +358,31 @@ class _TopBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TopBarAction extends StatelessWidget {
+  const _TopBarAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    required this.active,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return IconButton.filledTonal(
+      visualDensity: VisualDensity.compact,
+      onPressed: onTap,
+      tooltip: tooltip,
+      icon: Icon(icon, color: active ? theme.colorScheme.primary : null),
     );
   }
 }
