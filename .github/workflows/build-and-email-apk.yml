@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM_ADDRESS: no-reply@agenceemploijeunes.ci
       RESEND_TO_EMAIL: r4gamia@gmail.com
 
     steps:
@@ -65,7 +66,7 @@ jobs:
 
           api_key = os.environ['RESEND_API_KEY'].strip()
           to_email = os.environ['RESEND_TO_EMAIL'].strip()
-          from_email = 'onboarding@resend.dev'
+          from_email = os.environ['RESEND_FROM_ADDRESS'].strip()
           run_url = os.environ['RUN_URL'].strip()
 
           if not api_key:
