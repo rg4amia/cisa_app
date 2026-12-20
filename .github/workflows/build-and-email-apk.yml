@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-      RESEND_TO_EMAIL: agenceemeploijeunes@gmail.com
+      RESEND_TO_EMAIL: r4gamia@gmail.com
 
     steps:
       - name: Checkout repository
