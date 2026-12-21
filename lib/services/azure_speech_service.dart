@@ -79,7 +79,10 @@ class AzureSpeechService {
 
   Future<void> _speakOnce(AzureSpeechConfig config, String text, String label) async {
     try {
-      final uri = Uri.parse(config.url);
+      var uri = Uri.parse(config.url);
+      if (uri.path.isEmpty || uri.path == '/') {
+        uri = uri.replace(path: '/cognitiveservices/v1');
+      }
       final request = http.Request('POST', uri)
         ..headers.addAll({
           'Ocp-Apim-Subscription-Key': config.key,
