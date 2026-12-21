@@ -86,11 +86,15 @@ class GoogleSheetsSyncService {
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final body = response.body;
-        final looksLikeGoogleDriveHtml = body.contains('drive.google.com') || body.contains('docs.google.com');
-        final hint = looksLikeGoogleDriveHtml
-            ? ' URL Google Drive/Docs détectée : mets l’URL /exec du web app Apps Script dans GOOGLE_SHEETS_WEBAPP_URL.'
-            : '';
-        throw Exception('Sheets sync failed: ${response.statusCode} body=$body$hint');
+        final isHtml = body.trimLeft().toLowerCase().startsWith('<!doctype html') || body.contains('<html');
+        if (isHtml) {
+          throw Exception(
+            'Sheets sync failed: ${response.statusCode}. Le web app Apps Script n’est pas accessible publiquement '
+            '(Déployer > Gérer les déploiements > Qui a accès : Tout le monde) ou l’URL /exec est incorrecte.',
+          );
+        }
+        final snippet = body.length > 300 ? '${body.substring(0, 300)}…' : body;
+        throw Exception('Sheets sync failed: ${response.statusCode} body=$snippet');
       }
       return response;
     } finally {
