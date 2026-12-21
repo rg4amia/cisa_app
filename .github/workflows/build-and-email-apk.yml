@@ -30,6 +30,12 @@ jobs:
         run: |
           cat > .env <<'EOF'
           CLERK_PUBLISHABLE_KEY=${{ secrets.CLERK_PUBLISHABLE_KEY }}
+          GOOGLE_SHEETS_WEBAPP_URL=${{ secrets.GOOGLE_SHEETS_WEBAPP_URL }}
+          GOOGLE_SHEETS_API_KEY=${{ secrets.GOOGLE_SHEETS_API_KEY }}
+          AZURE_SPEECH_KEY=${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_URL=${{ secrets.AZURE_SPEECH_URL }}
+          AZURE_SPEECH_VOIX=${{ secrets.AZURE_SPEECH_VOIX }}
+          AZURE_SPEECH_FORMAT=${{ secrets.AZURE_SPEECH_FORMAT }}
           EOF
 
       - name: Get Flutter dependencies
