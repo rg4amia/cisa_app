@@ -35,12 +35,39 @@ class SettingsPage extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
         children: [
-          const AppPageHeader(
-            title: 'Réglages',
-            subtitle: 'Adapte l’affichage et ton rythme de préparation CISA.',
+          AppPageHeader(
+            title: 'settings'.tr,
+            subtitle: 'Adapte l’affichage et ton rythme de préparation CISA.'.tr,
           ),
           const SizedBox(height: 24),
-          const AppSectionTitle(title: 'PRÉFÉRENCES'),
+          AppSectionTitle(title: 'PRÉFÉRENCES'.tr),
+          const SizedBox(height: 12),
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('language'.tr, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Français'),
+                      selected: settings.locale.value.languageCode == 'fr',
+                      onSelected: (_) => settings.setLocale(const Locale('fr', 'FR')),
+                    ),
+                    ChoiceChip(
+                      label: const Text('English'),
+                      selected: settings.locale.value.languageCode == 'en',
+                      onSelected: (_) => settings.setLocale(const Locale('en', 'US')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -247,7 +274,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const AppSectionTitle(title: 'SYNCHRO'),
+          AppSectionTitle(title: 'SYNCHRO'.tr),
           const SizedBox(height: 12),
           Builder(
             builder: (context) {

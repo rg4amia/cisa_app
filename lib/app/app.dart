@@ -10,6 +10,38 @@ import '../modules/settings/settings_controller.dart';
 import '../services/clerk_config.dart';
 import '../theme/app_theme.dart';
 
+class AppTranslations extends Translations {
+  @override
+  Map<String, Map<String, String>> get keys => {
+        'fr_FR': {
+          'home': 'Accueil',
+          'modules': 'Modules',
+          'quiz': 'QCM',
+          'revision': 'Révision',
+          'settings': 'Réglages',
+          'language': 'Langue',
+          'torromow': 'CISA Torromow',
+          'torromowSubtitle': 'Mémo rapide et astuces pour réviser.',
+          'torromowSection1': 'Incidents, audit et continuité',
+          'torromowSection2': 'Gouvernance, contrôle et processus',
+          'torromowSection3': 'Évidence et qualité',
+        },
+        'en_US': {
+          'home': 'Home',
+          'modules': 'Modules',
+          'quiz': 'MCQ',
+          'revision': 'Review',
+          'settings': 'Settings',
+          'language': 'Language',
+          'torromow': 'CISA Torromow',
+          'torromowSubtitle': 'Quick mnemonics and revision cues.',
+          'torromowSection1': 'Incidents, audit and continuity',
+          'torromowSection2': 'Governance, control and process',
+          'torromowSection3': 'Evidence and quality',
+        },
+      };
+}
+
 class CisaApp extends StatelessWidget {
   const CisaApp({super.key});
 
@@ -22,6 +54,9 @@ class CisaApp extends StatelessWidget {
       () => GetMaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'My Cisa',
+        translations: AppTranslations(),
+        locale: settings.locale.value,
+        fallbackLocale: const Locale('fr', 'FR'),
         theme: withFont(AppTheme.light, settings.fontFamily.value),
         darkTheme: withFont(AppTheme.dark, settings.fontFamily.value),
         themeMode: settings.themeMode.value,

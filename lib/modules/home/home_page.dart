@@ -17,6 +17,7 @@ import '../quiz/quiz_page.dart';
 import '../revision/revision_page.dart';
 import '../settings/settings_page.dart';
 import '../progress/progress_controller.dart';
+import '../torromow/torromow_page.dart';
 import 'home_controller.dart';
 
 class HomePage extends GetView<HomeController> {
@@ -40,12 +41,12 @@ class HomePage extends GetView<HomeController> {
         bottomNavigationBar: AppFloatingNavBar(
           index: index,
           onChanged: controller.changeTab,
-          items: const [
-            AppNavItem(Icons.home_rounded, 'Accueil'),
-            AppNavItem(Icons.menu_book_rounded, 'Modules'),
-            AppNavItem(Icons.quiz_rounded, 'QCM'),
-            AppNavItem(Icons.refresh_rounded, 'Révision'),
-            AppNavItem(Icons.settings_rounded, 'Réglages'),
+          items: [
+            AppNavItem(Icons.home_rounded, 'home'.tr),
+            AppNavItem(Icons.menu_book_rounded, 'modules'.tr),
+            AppNavItem(Icons.quiz_rounded, 'quiz'.tr),
+            AppNavItem(Icons.refresh_rounded, 'revision'.tr),
+            AppNavItem(Icons.settings_rounded, 'settings'.tr),
           ],
         ),
       );
@@ -86,14 +87,24 @@ class _DashboardView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const AppSectionTitle(title: 'ACCÈS RAPIDE'),
+        AppSectionTitle(title: 'ACCÈS RAPIDE'.tr),
         const SizedBox(height: 10),
         FadeSlideIn(
           delay: const Duration(milliseconds: 100),
           child: _QuickActions(controller: controller),
         ),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 120),
+          child: AppFeatureCard(
+            title: 'torromow'.tr,
+            subtitle: 'torromowSubtitle'.tr,
+            icon: Icons.school_rounded,
+            onTap: TorromowPage.open,
+          ),
+        ),
         const SizedBox(height: 24),
-        const AppSectionTitle(title: 'MA PROGRESSION'),
+        AppSectionTitle(title: 'MA PROGRESSION'.tr),
         const SizedBox(height: 10),
         const FadeSlideIn(delay: Duration(milliseconds: 140), child: StreakCard()),
         const SizedBox(height: 12),
@@ -102,10 +113,10 @@ class _DashboardView extends StatelessWidget {
         const FadeSlideIn(delay: Duration(milliseconds: 220), child: _ExamPlanCard()),
         const SizedBox(height: 24),
         AppSectionTitle(
-          title: 'MODULES',
+          title: 'MODULES'.tr,
           trailing: TextButton(
             onPressed: () => controller.openModules(),
-            child: const Text('Tout voir'),
+            child: Text('Tout voir'),
           ),
         ),
         const SizedBox(height: 6),

@@ -10,6 +10,7 @@ class SettingsController extends GetxController {
   static const _daysKey = 'study_weekdays';
   static const _fontKey = 'app_font';
   static const _scaleKey = 'app_text_scale';
+  static const _localeKey = 'app_locale';
   static const _reminderOnKey = 'reminder_enabled';
   static const _reminderTimeKey = 'reminder_minutes';
 
@@ -32,6 +33,7 @@ class SettingsController extends GetxController {
   final studyDays = <int>{1, 2, 3, 4, 5}.obs;
   final fontFamily = 'Figtree'.obs;
   final textScale = 1.0.obs;
+  final locale = const Locale('fr', 'FR').obs;
   final reminderEnabled = false.obs;
   final reminderTime = const TimeOfDay(hour: 19, minute: 0).obs;
   final ready = false.obs;
@@ -71,6 +73,12 @@ class SettingsController extends GetxController {
   Future<void> setTextScale(double value) async {
     textScale.value = value;
     await _save((p) => p.setDouble(_scaleKey, value));
+  }
+
+  Future<void> setLocale(Locale value) async {
+    locale.value = value;
+    Get.updateLocale(value);
+    await _save((p) => p.setString(_localeKey, '${value.languageCode}_${value.countryCode ?? ''}'));
   }
 
   Future<void> toggleDay(int day) async {
@@ -212,6 +220,13 @@ class SettingsController extends GetxController {
       final font = p.getString(_fontKey);
       if (font != null && fonts.containsValue(font)) fontFamily.value = font;
       textScale.value = (p.getDouble(_scaleKey) ?? 1.0).clamp(0.8, 1.5);
+      final savedLocale = p.getString(_localeKey);
+      if (savedLocale != null) {
+        final parts = savedLocale.split('_');
+        if (parts.isNotEmpty && parts.first.isNotEmpty) {
+          locale.value = Locale(parts.first, parts.length > 1 && parts[1].isNotEmpty ? parts[1] : null);
+        }
+      }
       reminderEnabled.value = p.getBool(_reminderOnKey) ?? false;
       final m = p.getInt(_reminderTimeKey);
       if (m != null) {
@@ -219,6 +234,7 @@ class SettingsController extends GetxController {
       }
     } catch (_) {
       themeMode.value = ThemeMode.system;
+      locale.value = const Locale('fr', 'FR');
     } finally {
       ready.value = true;
     }
