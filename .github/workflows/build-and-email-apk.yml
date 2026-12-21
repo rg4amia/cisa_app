@@ -62,6 +62,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64
+          import html
           import json
           import os
           import sys
@@ -94,30 +95,51 @@ jobs:
               raise SystemExit('APK artifact not found')
 
           apk_bytes = apk_path.read_bytes()
+          escaped_artifact_url = html.escape(artifact_url, quote=True)
+          escaped_run_url = html.escape(run_url, quote=True)
+          escaped_artifact_name = html.escape(artifact_name)
+          attachment_note = (
+              'Le fichier APK est également joint à ce courriel.'
+              if len(apk_bytes) <= attachment_limit_bytes
+              else 'Le fichier APK est trop volumineux pour être joint à ce courriel. Utilisez le bouton ci-dessous pour le télécharger.'
+          )
           payload = {
               'from': from_email,
               'to': [to_email],
-              'subject': 'my-cisa.apk is ready',
+              'subject': 'Votre application CISA est prête',
               'text': (
-                  'The APK build is ready. '
-                  f'Download the file directly here: {artifact_url}. '
-                  f'You can also open the run page: {run_url}. '
-                  f'Artifact name: {artifact_name}.'
+                  'Le fichier APK de CISA est prêt.\n\n'
+                  f'Téléchargement : {artifact_url}\n'
+                  f'Page de compilation : {run_url}\n'
+                  f'Nom du fichier publié : {artifact_name}\n\n'
+                  f'{attachment_note}'
               ),
+              'html': f'''<!DOCTYPE html>
+          <html lang="fr">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+          <body style="margin:0;padding:24px;background-color:#f1f5f9;font-family:Arial,sans-serif;color:#1e293b;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#ffffff;border-radius:12px;">
+                <tr><td style="padding:32px;">
+                  <p style="margin:0 0 12px;color:#2563eb;font-weight:bold;">CISA</p>
+                  <h1 style="margin:0 0 16px;font-size:26px;">Votre application est prête</h1>
+                  <p style="line-height:1.6;">La compilation du fichier APK est terminée. {attachment_note}</p>
+                  <p style="margin:24px 0;"><a href="{escaped_artifact_url}" style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;">Télécharger l’APK</a></p>
+                  <p style="font-size:14px;color:#475569;">Fichier publié : {escaped_artifact_name}<br>
+                  <a href="{escaped_run_url}" style="color:#2563eb;">Consulter la page de compilation</a></p>
+                </td></tr>
+              </table>
+            </td></tr></table>
+          </body></html>''',
           }
 
           if len(apk_bytes) <= attachment_limit_bytes:
-              payload['text'] += ' The APK is attached to this email.'
               payload['attachments'] = [
                   {
                       'filename': 'my-cisa.apk',
                       'content': base64.b64encode(apk_bytes).decode('ascii'),
                   }
               ]
-          else:
-              payload['text'] += (
-                  ' The APK is too large to attach by email, so use the direct download link above.'
-              )
 
           request = urllib.request.Request(
               'https://api.resend.com/emails',
