@@ -42,21 +42,20 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release --split-per-abi --dart-define-from-file=.env
+        run: flutter build apk --release --dart-define-from-file=.env
 
       - name: Rename APK artifact
         shell: bash
         run: |
           mkdir -p artifacts
-          cp build/app/outputs/flutter-apk/app-*-release.apk artifacts/
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk artifacts/my-cisa.apk
+          cp build/app/outputs/flutter-apk/app-release.apk artifacts/my-cisa.apk
 
       - name: Upload APK artifact
         id: upload_apk
         uses: actions/upload-artifact@v7.0.2
         with:
           name: my-cisa-apk
-          path: artifacts/app-*-release.apk
+          path: artifacts/my-cisa.apk
           if-no-files-found: error
 
       - name: Send APK by email with Resend
