@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../services/azure_speech_service.dart';
@@ -42,25 +45,86 @@ class ModuleDetailPage extends StatefulWidget {
   State<ModuleDetailPage> createState() => _ModuleDetailPageState();
 }
 
-class _ModuleDetailPageState extends State<ModuleDetailPage> {
+class _ModuleDetailPageState extends State<ModuleDetailPage>
+    with WidgetsBindingObserver {
   double _scale = 1.0;
-  final _pageController = PageController();
   int _index = 0;
-  late final Future<List<CourseStep>> _course = loadCourseSteps(
-    widget.module.module,
-  );
+  // Created lazily on first build, once the saved step is known.
+  late final _pageController = PageController(initialPage: _index);
+  late final Future<List<CourseStep>> _course = _loadCourse();
+
+  // Reading position (step + scroll offset), persisted per module.
+  bool _resumeLoaded = false;
+  int _resumeIndex = -1;
+  double _resumeOffset = 0;
+  final Map<int, double> _offsets = {};
+  Timer? _saveTimer;
+
+  String get _resumeKey => 'module_resume_${widget.module.module}';
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WakelockPlus.enable();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _saveResume();
     WakelockPlus.disable();
     _pageController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _saveResume();
+  }
+
+  Future<List<CourseStep>> _loadCourse() async {
+    final course = await loadCourseSteps(widget.module.module);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final total = course.length + 4;
+      final saved = prefs.getInt('$_resumeKey.index') ?? 0;
+      if (saved > 0 && saved < total) {
+        _index = saved;
+        _resumeIndex = saved;
+        _resumeOffset = prefs.getDouble('$_resumeKey.offset') ?? 0;
+        _offsets[saved] = _resumeOffset;
+      }
+    } catch (_) {
+      // No saved position: start from the beginning.
+    }
+    _resumeLoaded = true;
+    return course;
+  }
+
+  void _onStepScroll(int page, double offset) {
+    _offsets[page] = offset;
+    if (page == _index) _scheduleSave();
+  }
+
+  void _scheduleSave() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 600), _saveResume);
+  }
+
+  Future<void> _saveResume() async {
+    _saveTimer?.cancel();
+    // Never overwrite a saved position before it has been read.
+    if (!_resumeLoaded) return;
+    final index = _index;
+    final offset = _offsets[index] ?? 0;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('$_resumeKey.index', index);
+      await prefs.setDouble('$_resumeKey.offset', offset);
+    } catch (_) {
+      // Local storage unavailable: position is simply not remembered.
+    }
   }
 
   void _zoom(double delta) {
@@ -231,12 +295,21 @@ class _ModuleDetailPageState extends State<ModuleDetailPage> {
                             child: PageView.builder(
                               controller: _pageController,
                               itemCount: steps.length,
-                              onPageChanged: (i) => setState(() => _index = i),
+                              onPageChanged: (i) {
+                                // The restored offset only applies to the
+                                // first display of the resumed step.
+                                _resumeIndex = -1;
+                                setState(() => _index = i);
+                                _scheduleSave();
+                              },
                               itemBuilder: (context, i) => _StepPage(
                                 key: PageStorageKey('step-$i'),
                                 step: steps[i],
                                 showHeader: i != 0 && i != last,
                                 number: i,
+                                initialOffset:
+                                    i == _resumeIndex ? _resumeOffset : 0,
+                                onScroll: (o) => _onStepScroll(i, o),
                               ),
                             ),
                           ),
@@ -387,22 +460,74 @@ class _TopBarAction extends StatelessWidget {
   }
 }
 
-class _StepPage extends StatelessWidget {
+class _StepPage extends StatefulWidget {
   const _StepPage({
     super.key,
     required this.step,
     required this.showHeader,
     required this.number,
+    this.initialOffset = 0,
+    this.onScroll,
   });
 
   final _Step step;
   final bool showHeader;
   final int number;
+  final double initialOffset;
+  final ValueChanged<double>? onScroll;
+
+  @override
+  State<_StepPage> createState() => _StepPageState();
+}
+
+class _StepPageState extends State<_StepPage> {
+  late final ScrollController _controller = ScrollController(
+    initialScrollOffset: widget.initialOffset,
+  );
+  double? _lastRestore;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() => widget.onScroll?.call(_controller.offset));
+    if (widget.initialOffset > 0) _restore(0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Content (images, fonts) may still be laying out on the first frame, so
+  /// the saved offset can be clamped. Retry briefly until it is reachable,
+  /// and stop as soon as the user scrolls by themselves.
+  void _restore(int attempt) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      final pos = _controller.position;
+      if (_lastRestore != null && (pos.pixels - _lastRestore!).abs() > 1) {
+        return;
+      }
+      final target = widget.initialOffset.clamp(0.0, pos.maxScrollExtent);
+      if ((pos.pixels - target).abs() > 1) pos.jumpTo(target);
+      _lastRestore = target;
+      if (target < widget.initialOffset && attempt < 20) {
+        Future.delayed(
+          const Duration(milliseconds: 100),
+          () => _restore(attempt + 1),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final step = widget.step;
+    final showHeader = widget.showHeader;
     return SingleChildScrollView(
+      controller: _controller,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
