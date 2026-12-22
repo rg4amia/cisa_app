@@ -4,6 +4,7 @@ import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/clerk_config.dart';
 import '../../services/clerk_deep_link.dart';
@@ -13,20 +14,62 @@ import '../home/home_page.dart';
 
 bool _navigated = false;
 
+/// Mémorise le passage de l'écran de connexion entre deux lancements.
+class AuthGate {
+  AuthGate._();
+
+  static const _kGatePassed = 'auth.login_gate_passed';
+  static const _kWasSignedIn = 'auth.was_signed_in';
+
+  /// L'écran de connexion a déjà été franchi (connecté ou sans compte) :
+  /// l'app ouvre directement l'accueil, la session Clerk se restaure seule.
+  static bool gatePassed = false;
+
+  /// Le dernier passage s'est fait avec un compte Clerk (et non « sans
+  /// compte ») : si la session manque, l'accueil propose de se reconnecter.
+  static bool wasSignedIn = false;
+
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      gatePassed = prefs.getBool(_kGatePassed) ?? false;
+      wasSignedIn = prefs.getBool(_kWasSignedIn) ?? false;
+    } catch (_) {
+      // Stockage local indisponible : l'écran de connexion s'affichera.
+    }
+  }
+
+  static Future<void> _save({required bool passed, required bool signedIn}) async {
+    gatePassed = passed;
+    wasSignedIn = signedIn;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kGatePassed, passed);
+      await prefs.setBool(_kWasSignedIn, signedIn);
+    } catch (_) {
+      // Stockage local indisponible : l'écran de connexion réapparaîtra.
+    }
+  }
+}
+
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   static void open() {
     _navigated = false;
+    AuthGate._save(passed: false, signedIn: AuthGate.wasSignedIn);
     Get.offAll<void>(() => const LoginPage(), transition: Transition.fadeIn);
   }
 
   /// Continue sans compte : on ouvre l'accueil.
-  static void skip() => Get.offAll<void>(
-    () => const HomePage(),
-    binding: HomeBinding(),
-    transition: Transition.fadeIn,
-  );
+  static void skip({bool signedIn = false}) {
+    AuthGate._save(passed: true, signedIn: signedIn);
+    Get.offAll<void>(
+      () => const HomePage(),
+      binding: HomeBinding(),
+      transition: Transition.fadeIn,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +87,7 @@ class LoginPage extends StatelessWidget {
           // Une seule navigation, même si le builder est rappelé plusieurs fois.
           if (!_navigated) {
             _navigated = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) => skip());
+            WidgetsBinding.instance.addPostFrameCallback((_) => skip(signedIn: true));
           }
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         },

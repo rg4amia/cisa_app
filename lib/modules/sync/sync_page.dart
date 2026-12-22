@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../services/clerk_config.dart';
 import '../../services/google_sheets_sync_service.dart';
 import '../../widgets/app_components.dart';
+import '../auth/login_page.dart';
 import 'sync_controller.dart';
 
 class SyncPage extends StatelessWidget {
@@ -71,14 +72,14 @@ class _SignedOut extends StatelessWidget {
           Text('Connecte-toi pour synchroniser', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(
-            'Cette page redirige maintenant vers la connexion custom de l’app.',
+            'Ta session n’est plus active. Reconnecte-toi pour reprendre la synchronisation.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
-            onPressed: () => Get.back<void>(),
+            onPressed: LoginPage.open,
             icon: const Icon(Icons.login_rounded),
-            label: const Text('Revenir à la connexion'),
+            label: const Text('Se connecter'),
           ),
         ],
       ),

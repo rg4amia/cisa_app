@@ -43,7 +43,12 @@ class AppTranslations extends Translations {
 }
 
 class CisaApp extends StatelessWidget {
-  const CisaApp({super.key});
+  const CisaApp({super.key, this.loginGatePassed = false});
+
+  /// L'écran de connexion a déjà été franchi lors d'un lancement précédent.
+  final bool loginGatePassed;
+
+  bool get showLogin => clerkEnabled && !loginGatePassed;
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +73,8 @@ class CisaApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           ),
         ),
-        home: clerkEnabled ? const LoginPage() : const HomePage(),
-        initialBinding: clerkEnabled ? null : HomeBinding(),
+        home: showLogin ? const LoginPage() : const HomePage(),
+        initialBinding: showLogin ? null : HomeBinding(),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'app/app.dart';
+import 'modules/auth/login_page.dart';
 import 'modules/modules/cisa_module_repository.dart';
 import 'services/clerk_config.dart';
 import 'services/clerk_deep_link.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   await CisaModuleRepository.create();
 
   final key = clerkPublishableKey;
+  await AuthGate.load();
 
   ClerkDeepLinks? deepLinks;
   if (key.isNotEmpty && !kIsWeb) {
@@ -31,7 +33,7 @@ Future<void> main() async {
 
   runApp(
     kIsWeb || key.isEmpty
-        ? const CisaApp()
+        ? CisaApp(loginGatePassed: AuthGate.gatePassed)
         : ClerkAuth(
             config: ClerkAuthConfig(
               publishableKey: key,
@@ -42,10 +44,16 @@ Future<void> main() async {
               // sans ce polling, une session révoquée en cache ne bloque
               // plus l'initialisation au démarrage.
               sessionTokenPolling: false,
+              // Pas de rafraîchissement périodique du client (toutes les
+              // ~10 s par défaut) : une réponse en erreur remplaçait la
+              // session sauvegardée par un client vide, ce qui déconnectait
+              // l'utilisateur au lancement suivant. Le client est rechargé
+              // au démarrage, ce qui suffit à l'app.
+              clientRefreshPeriod: Duration.zero,
               redirectionGenerator: _generateClerkRedirectUri,
               deepLinkStream: deepLinks?.stream,
             ),
-            child: const CisaApp(),
+            child: CisaApp(loginGatePassed: AuthGate.gatePassed),
           ),
   );
 }

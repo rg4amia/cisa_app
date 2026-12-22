@@ -1,5 +1,10 @@
+import 'package:clerk_flutter/clerk_flutter.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../services/clerk_config.dart';
+import '../auth/login_page.dart';
 
 import '../../widgets/app_components.dart';
 import '../activity/focus_timer_page.dart';
@@ -37,7 +42,16 @@ class HomePage extends GetView<HomeController> {
       final index = controller.currentIndex.value;
       return Scaffold(
         extendBody: true,
-        body: SafeArea(child: AppGridBackground(child: _pages[index])),
+        body: SafeArea(
+          child: AppGridBackground(
+            child: Column(
+              children: [
+                if (clerkEnabled && !kIsWeb) const _SessionLostBanner(),
+                Expanded(child: _pages[index]),
+              ],
+            ),
+          ),
+        ),
         bottomNavigationBar: AppFloatingNavBar(
           index: index,
           onChanged: controller.changeTab,
@@ -51,6 +65,49 @@ class HomePage extends GetView<HomeController> {
         ),
       );
     });
+  }
+}
+
+/// Bandeau affiché sur tout l'accueil quand l'utilisateur s'était connecté
+/// mais que Clerk n'a pas pu restaurer sa session.
+class _SessionLostBanner extends StatelessWidget {
+  const _SessionLostBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ClerkAuth.of(context);
+    if (!AuthGate.wasSignedIn || auth.user != null) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Material(
+        color: theme.colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off_rounded, color: theme.colorScheme.onErrorContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Session expirée : la synchronisation est en pause.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: LoginPage.open,
+                child: const Text('Se connecter'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
